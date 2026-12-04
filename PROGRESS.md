@@ -31,10 +31,37 @@
 - [x] Corrected Mermaid architecture diagram in `README.md`
 - [x] Clarified privacy disclosures regarding Gemini data transmission
 
+### Phase 2A.1 — Backend Code Review Corrections
+- [x] Enforced CORS on actual POST requests, not just OPTIONS preflight
+- [x] Added `Vary: Origin` header for origin-specific responses
+- [x] Documented that CORS is not authentication or API abuse protection
+- [x] Changed Gemini API key from URL query parameter to `x-goog-api-key` header
+- [x] Moved trusted assessment instructions to `systemInstruction` field
+- [x] Added explicit instruction to ignore embedded instructions in resumes/job ads
+- [x] Added structured output schema configuration with field types and enums
+- [x] Added configurable request timeout (`GEMINI_TIMEOUT_MS`, default 30s)
+- [x] Added handling for multiple response text parts, thought parts, blocked/incomplete responses
+- [x] Required explicit `GEMINI_MODEL` configuration (no silent fallback)
+- [x] Implemented strict server-side validation of Gemini assessment responses
+- [x] Added Content-Type validation for assessment requests
+- [x] Added maximum request body size enforcement (5 MiB) with streaming
+- [x] Added proper base64 padding validation
+- [x] Added image file signature verification (JPEG, PNG, WebP magic bytes)
+- [x] Added validation for incorrectly typed optional input fields
+- [x] Added `partial_mandatory` response field for partially met mandatory requirements
+- [x] Localised `score_explanation` for English and Bahasa Malaysia
+- [x] Generated `backend/package-lock.json`
+- [x] Updated backend API documentation with new fields and error codes
+- [x] Corrected scoring examples in documentation
+- [x] Recorded rate limiting and abuse protection as mandatory blockers
+- [x] Recorded Gemini free-tier data-use verification as prerequisite
+- [x] Added 19 new tests (45 total across 16 suites, all passing)
+
 ## Pending Phases
 
-### Phase 2B — Backend Hardening (before public launch)
-- [ ] Server-side rate limiting and API abuse protection
+### Phase 2B — Backend Hardening (MANDATORY before public launch)
+- [ ] **Server-side rate limiting and API abuse protection** — BLOCKER for public deployment
+- [ ] **Verify Gemini free-tier data-use restrictions** — BLOCKER before processing real personal resumes
 - [ ] Verify exact Gemini model identifier through live testing
 - [ ] Verify Gemini free-tier token limits and rate limits
 - [ ] Verify Cloudflare Worker request size limits for image uploads

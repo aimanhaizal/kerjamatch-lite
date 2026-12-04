@@ -4,15 +4,13 @@
  * Uses Node.js built-in test runner. Mocks global fetch for Gemini responses.
  */
 
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
+import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 // ---- Mock fetch ----
 let originalFetch;
-let mockFetchImpl;
 
 function setMockFetch(impl) {
-  mockFetchImpl = impl;
   globalThis.fetch = impl;
 }
 
@@ -27,11 +25,12 @@ function geminiResponse(data) {
       content: {
         parts: [{ text: JSON.stringify(data) }],
       },
+      finishReason: 'STOP',
     }],
   };
 }
 
-// Sample valid Gemini assessment data
+// Sample valid Gemini assessment data (passes strict validation)
 const sampleAssessment = {
   job_title: 'Software Engineer',
   company_name: 'Example Sdn Bhd',
@@ -72,11 +71,14 @@ const sampleAssessment = {
   recommendations: ['Obtain AWS certification'],
 };
 
+// Minimal valid PNG (1x1 transparent pixel)
+const VALID_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 // ---- Import worker and modules ----
-// Dynamic import after mocks are set
 let worker;
 let calculateSuitability;
 let validateAssessmentRequest;
+let validateGeminiResponse;
 
 beforeEach(async () => {
   originalFetch = globalThis.fetch;
@@ -87,6 +89,8 @@ beforeEach(async () => {
   calculateSuitability = assessMod.calculateSuitability;
   const valMod = await import('../backend/src/validation.js?_=' + Date.now());
   validateAssessmentRequest = valMod.validateAssessmentRequest;
+  const respValMod = await import('../backend/src/responseValidation.js?_=' + Date.now());
+  validateGeminiResponse = respValMod.validateGeminiResponse;
 });
 
 afterEach(() => {
@@ -105,9 +109,15 @@ function makeEnv(overrides = {}) {
 
 function makeRequest(method, pathname, body = null, headers = {}) {
   const opts = { method, headers: { ...headers } };
+  // Add Origin header for CORS (use allowed origin by default)
+  if (!opts.headers['Origin']) {
+    opts.headers['Origin'] = 'http://localhost:3000';
+  }
   if (body !== null) {
-    opts.body = JSON.stringify(body);
-    opts.headers['Content-Type'] = 'application/json';
+    opts.body = typeof body === 'string' ? body : JSON.stringify(body);
+    if (!opts.headers['Content-Type']) {
+      opts.headers['Content-Type'] = 'application/json';
+    }
   }
   return new Request(`https://worker.example.com${pathname}`, opts);
 }
@@ -147,6 +157,7 @@ describe('POST /api/assess — valid text assessment', () => {
     assert.equal(typeof data.suitability_score, 'number');
     assert.ok(Array.isArray(data.requirements));
     assert.equal(data.requirements.length, 4);
+    assert.ok(Array.isArray(data.partial_mandatory));
   });
 });
 
@@ -159,6 +170,9 @@ describe('POST /api/assess — valid image assessment', () => {
       const hasImage = parts.some((p) => p.inline_data);
       assert.ok(hasImage, 'Image should be included in Gemini request');
 
+      // Verify x-goog-api-key header is used
+      assert.equal(opts.headers['x-goog-api-key'], 'test-key');
+
       return new Response(JSON.stringify(geminiResponse(sampleAssessment)), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -169,7 +183,7 @@ describe('POST /api/assess — valid image assessment', () => {
       resumeText: 'Jane Doe. 5 years experience.',
       jobImage: {
         mimeType: 'image/png',
-        data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        data: VALID_PNG_BASE64,
       },
       language: 'bm',
     });
@@ -190,29 +204,29 @@ describe('Weighted suitability score calculation', () => {
     // total weight = 2 + 2 + 1 + 1 = 6
     // earned = 2 + 1 + 0 + 1 = 4
     // score = round(4/6 * 100) = 67
-    const result = calculateSuitability(sampleAssessment);
+    const result = calculateSuitability(sampleAssessment, 'en');
     assert.equal(result.suitability_score, 67);
   });
 
   it('scores 100 when all requirements are met', () => {
     const data = {
       requirements: [
-        { description: 'A', importance: 'mandatory', status: 'meets' },
-        { description: 'B', importance: 'preferred', status: 'meets' },
+        { description: 'A', importance: 'mandatory', status: 'meets', evidence: 'x', explanation: 'y' },
+        { description: 'B', importance: 'preferred', status: 'meets', evidence: 'x', explanation: 'y' },
       ],
     };
-    const result = calculateSuitability(data);
+    const result = calculateSuitability(data, 'en');
     assert.equal(result.suitability_score, 100);
   });
 
   it('scores 0 when all requirements are not met', () => {
     const data = {
       requirements: [
-        { description: 'A', importance: 'mandatory', status: 'not_met' },
-        { description: 'B', importance: 'preferred', status: 'not_met' },
+        { description: 'A', importance: 'mandatory', status: 'not_met', evidence: '', explanation: 'y' },
+        { description: 'B', importance: 'preferred', status: 'not_met', evidence: '', explanation: 'y' },
       ],
     };
-    const result = calculateSuitability(data);
+    const result = calculateSuitability(data, 'en');
     assert.equal(result.suitability_score, 0);
   });
 });
@@ -228,13 +242,53 @@ describe('Unverified mandatory requirement', () => {
       gaps: [],
       recommendations: [],
     };
-    const result = calculateSuitability(data);
+    const result = calculateSuitability(data, 'en');
     assert.deepEqual(result.unverified_mandatory, ['Degree']);
     assert.deepEqual(result.unmet_mandatory, []);
-    // unverified counts as 0 multiplier
-    // mandatory meets: 2*1=2, mandatory unverified: 2*0=0
-    // total=4, earned=2, score=50
+    assert.deepEqual(result.partial_mandatory, []);
     assert.equal(result.suitability_score, 50);
+  });
+});
+
+describe('Partial mandatory requirements', () => {
+  it('flags partial mandatory requirements separately', () => {
+    const data = {
+      requirements: [
+        { description: '5 years exp', importance: 'mandatory', status: 'partial', evidence: '3 years', explanation: 'Partial' },
+        { description: 'Degree', importance: 'mandatory', status: 'meets', evidence: 'BSc', explanation: 'Has degree' },
+      ],
+      strengths: [],
+      gaps: [],
+      recommendations: [],
+    };
+    const result = calculateSuitability(data, 'en');
+    assert.deepEqual(result.partial_mandatory, ['5 years exp']);
+    assert.deepEqual(result.unmet_mandatory, []);
+    assert.deepEqual(result.unverified_mandatory, []);
+  });
+});
+
+describe('Bahasa Malaysia score explanation', () => {
+  it('returns BM explanation when language is bm', () => {
+    const data = {
+      requirements: [],
+      strengths: [],
+      gaps: [],
+      recommendations: [],
+    };
+    const result = calculateSuitability(data, 'bm');
+    assert.ok(result.score_explanation.includes('Tiada keperluan'));
+  });
+
+  it('returns English explanation when language is en', () => {
+    const data = {
+      requirements: [],
+      strengths: [],
+      gaps: [],
+      recommendations: [],
+    };
+    const result = calculateSuitability(data, 'en');
+    assert.ok(result.score_explanation.includes('No assessable'));
   });
 });
 
@@ -246,7 +300,7 @@ describe('No assessable requirements', () => {
       gaps: [],
       recommendations: [],
     };
-    const result = calculateSuitability(data);
+    const result = calculateSuitability(data, 'en');
     assert.equal(result.suitability_score, null);
     assert.ok(result.score_explanation.length > 0);
   });
@@ -254,10 +308,10 @@ describe('No assessable requirements', () => {
   it('returns null score when requirements have invalid importance', () => {
     const data = {
       requirements: [
-        { description: 'Something', importance: 'unknown', status: 'meets' },
+        { description: 'Something', importance: 'unknown', status: 'meets', evidence: 'x', explanation: 'y' },
       ],
     };
-    const result = calculateSuitability(data);
+    const result = calculateSuitability(data, 'en');
     assert.equal(result.suitability_score, null);
   });
 });
@@ -324,6 +378,27 @@ describe('Invalid or oversized input', () => {
     assert.equal(res.status, 400);
   });
 
+  it('rejects invalid base64 padding', async () => {
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Some resume',
+      jobImage: { mimeType: 'image/png', data: VALID_PNG_BASE64.slice(0, -1) }, // Remove padding
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 400);
+  });
+
+  it('rejects image MIME signature mismatch', async () => {
+    // PNG data but claiming JPEG
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Some resume',
+      jobImage: { mimeType: 'image/jpeg', data: VALID_PNG_BASE64 },
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 400);
+    const data = await res.json();
+    assert.ok(data.error.includes('does not match'));
+  });
+
   it('rejects invalid language', async () => {
     const req = makeRequest('POST', '/api/assess', {
       resumeText: 'Some resume',
@@ -334,14 +409,50 @@ describe('Invalid or oversized input', () => {
     assert.equal(res.status, 400);
   });
 
+  it('rejects non-string jobText type', async () => {
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Some resume',
+      jobText: 123,
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 400);
+  });
+
   it('rejects invalid JSON body', async () => {
     const req = new Request('https://worker.example.com/api/assess', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'http://localhost:3000' },
       body: 'not json',
     });
     const res = await worker.fetch(req, makeEnv());
     assert.equal(res.status, 400);
+  });
+
+  it('rejects missing Content-Type', async () => {
+    const req = new Request('https://worker.example.com/api/assess', {
+      method: 'POST',
+      headers: { 'Origin': 'http://localhost:3000' },
+      body: JSON.stringify({ resumeText: 'x', jobText: 'y' }),
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 400);
+  });
+
+  it('rejects oversized request body', async () => {
+    // Create a body larger than 5 MiB (5 * 1024 * 1024 = 5,242,880 bytes)
+    const largeBody = JSON.stringify({
+      resumeText: 'x'.repeat(30000),
+      jobText: 'x'.repeat(15000),
+      jobImage: { mimeType: 'image/png', data: 'A'.repeat(5 * 1024 * 1024) }, // 5 MB of base64
+    });
+
+    const req = new Request('https://worker.example.com/api/assess', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Origin': 'http://localhost:3000' },
+      body: largeBody,
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 413);
   });
 });
 
@@ -362,8 +473,75 @@ describe('Invalid Gemini response', () => {
   it('returns 502 when Gemini returns missing requirements array', async () => {
     setMockFetch(async () => new Response(JSON.stringify(geminiResponse({
       job_title: 'Test',
-      // no requirements array
     })), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume text',
+      jobText: 'Job text',
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 502);
+  });
+
+  it('returns 502 for malformed requirement objects', async () => {
+    setMockFetch(async () => new Response(JSON.stringify(geminiResponse({
+      requirements: [
+        { description: 'Test', importance: 'mandatory' }, // missing status, evidence, explanation
+      ],
+      strengths: [],
+      gaps: [],
+      recommendations: [],
+    })), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume text',
+      jobText: 'Job text',
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 502);
+  });
+
+  it('returns 502 for invalid requirement enums', async () => {
+    setMockFetch(async () => new Response(JSON.stringify(geminiResponse({
+      requirements: [
+        { description: 'Test', importance: 'invalid', status: 'meets', evidence: 'x', explanation: 'y' },
+      ],
+      strengths: [],
+      gaps: [],
+      recommendations: [],
+    })), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume text',
+      jobText: 'Job text',
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 502);
+  });
+
+  it('returns 502 for invalid array contents', async () => {
+    setMockFetch(async () => new Response(JSON.stringify(geminiResponse({
+      requirements: [],
+      strengths: ['valid', 123], // number instead of string
+      gaps: [],
+      recommendations: [],
+    })), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume text',
+      jobText: 'Job text',
+    });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 502);
+  });
+
+  it('returns 502 for incomplete Gemini response', async () => {
+    setMockFetch(async () => new Response(JSON.stringify({
+      candidates: [{
+        content: { parts: [{ text: '{}' }] },
+        finishReason: 'MAX_TOKENS',
+      }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
 
     const req = makeRequest('POST', '/api/assess', {
       resumeText: 'Resume text',
@@ -389,8 +567,37 @@ describe('Gemini quota error', () => {
   });
 });
 
-describe('CORS preflight', () => {
-  it('returns 204 for allowed origin', async () => {
+describe('Gemini timeout', () => {
+  it('returns 504 when request times out', async () => {
+    setMockFetch(async (url, opts) => {
+      // Check if signal is aborted
+      if (opts.signal) {
+        return new Promise((resolve, reject) => {
+          opts.signal.addEventListener('abort', () => {
+            const err = new Error('Aborted');
+            err.name = 'AbortError';
+            reject(err);
+          });
+          // Never resolve normally
+          setTimeout(() => resolve(new Response('{}', { status: 200 })), 1000);
+        });
+      }
+      return new Response('{}', { status: 200 });
+    });
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume text',
+      jobText: 'Job text',
+    });
+    const res = await worker.fetch(req, makeEnv({ GEMINI_TIMEOUT_MS: '50' }));
+    assert.equal(res.status, 504);
+    const data = await res.json();
+    assert.ok(data.error.includes('timed out'));
+  });
+});
+
+describe('CORS enforcement', () => {
+  it('returns 204 for allowed origin on OPTIONS', async () => {
     const req = new Request('https://worker.example.com/api/assess', {
       method: 'OPTIONS',
       headers: { Origin: 'http://localhost:3000' },
@@ -400,13 +607,30 @@ describe('CORS preflight', () => {
     assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'http://localhost:3000');
   });
 
-  it('returns 403 for disallowed origin', async () => {
+  it('returns 403 for disallowed origin on OPTIONS', async () => {
     const req = new Request('https://worker.example.com/api/assess', {
       method: 'OPTIONS',
       headers: { Origin: 'https://evil.example.com' },
     });
     const res = await worker.fetch(req, makeEnv());
     assert.equal(res.status, 403);
+  });
+
+  it('returns 403 for disallowed origin on actual POST', async () => {
+    let geminiCalled = false;
+    setMockFetch(async () => {
+      geminiCalled = true;
+      return new Response('{}', { status: 200 });
+    });
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume',
+      jobText: 'Job',
+    }, { Origin: 'https://evil.example.com' });
+
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.status, 403);
+    assert.equal(geminiCalled, false, 'Gemini should not be called for disallowed origin');
   });
 
   it('allows all origins when ALLOWED_ORIGINS is empty', async () => {
@@ -418,6 +642,32 @@ describe('CORS preflight', () => {
     assert.equal(res.status, 204);
     assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
   });
+
+  it('includes Vary: Origin when origins are restricted', async () => {
+    const req = makeRequest('GET', '/health', null, { Origin: 'http://localhost:3000' });
+    const res = await worker.fetch(req, makeEnv());
+    assert.equal(res.headers.get('Vary'), 'Origin');
+  });
+});
+
+describe('Missing configuration', () => {
+  it('returns 503 when GEMINI_API_KEY is not set', async () => {
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume',
+      jobText: 'Job',
+    });
+    const res = await worker.fetch(req, makeEnv({ GEMINI_API_KEY: '' }));
+    assert.equal(res.status, 503);
+  });
+
+  it('returns 503 when GEMINI_MODEL is not set', async () => {
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Resume',
+      jobText: 'Job',
+    });
+    const res = await worker.fetch(req, makeEnv({ GEMINI_MODEL: '' }));
+    assert.equal(res.status, 503);
+  });
 });
 
 describe('404 handling', () => {
@@ -428,13 +678,34 @@ describe('404 handling', () => {
   });
 });
 
-describe('Missing API key', () => {
-  it('returns 503 when GEMINI_API_KEY is not set', async () => {
-    const req = makeRequest('POST', '/api/assess', {
-      resumeText: 'Resume',
-      jobText: 'Job',
+describe('Response validation', () => {
+  it('validates requirement objects strictly', () => {
+    const result = validateGeminiResponse({
+      requirements: [
+        { description: 'Test', importance: 'mandatory', status: 'meets', evidence: 'x', explanation: 'y' },
+      ],
+      strengths: [],
+      gaps: [],
+      recommendations: [],
     });
-    const res = await worker.fetch(req, makeEnv({ GEMINI_API_KEY: '' }));
-    assert.equal(res.status, 503);
+    assert.equal(result.valid, true);
+  });
+
+  it('rejects missing required fields in requirements', () => {
+    const result = validateGeminiResponse({
+      requirements: [
+        { description: 'Test', importance: 'mandatory' },
+      ],
+    });
+    assert.equal(result.valid, false);
+  });
+
+  it('rejects invalid enum values', () => {
+    const result = validateGeminiResponse({
+      requirements: [
+        { description: 'Test', importance: 'mandatory', status: 'invalid', evidence: 'x', explanation: 'y' },
+      ],
+    });
+    assert.equal(result.valid, false);
   });
 });

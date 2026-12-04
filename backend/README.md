@@ -91,12 +91,20 @@ Performs a job suitability assessment.
       "status": "meets",
       "evidence": "BSc Computer Science, University of Malaya 2022",
       "explanation": "Candidate has a relevant degree."
+    },
+    {
+      "description": "3 years experience",
+      "importance": "mandatory",
+      "status": "partial",
+      "evidence": "2 years experience",
+      "explanation": "Has 2 of 3 required years."
     }
   ],
-  "suitability_score": 75,
-  "score_explanation": "Based on 6 requirement(s): 9 total weighted points, 6.5 earned.",
+  "suitability_score": 67,
+  "score_explanation": "Based on 4 requirement(s): 6 total weighted points, 4 earned.",
   "unmet_mandatory": [],
   "unverified_mandatory": ["Professional certification"],
+  "partial_mandatory": ["3 years experience"],
   "strengths": ["Relevant degree", "2 years experience"],
   "gaps": ["No cloud certification"],
   "recommendations": ["Consider obtaining AWS certification"]
@@ -107,10 +115,13 @@ Performs a job suitability assessment.
 
 | Status | Meaning |
 |--------|---------|
-| 400 | Invalid or oversized input |
+| 400 | Invalid input (missing fields, wrong types, oversized content) |
+| 403 | Origin not allowed (CORS enforcement) |
+| 413 | Request body exceeds 5 MiB limit |
 | 429 | Gemini API quota exceeded |
-| 502 | Gemini API error |
-| 503 | AI service not configured |
+| 502 | Gemini API error or invalid response |
+| 503 | AI service or model not configured |
+| 504 | Gemini API request timed out |
 
 ## Local development
 
@@ -138,7 +149,11 @@ npm test
 
 ## Security notes
 
-- **Rate limiting** is not yet implemented. Add request rate limits before public launch.
-- **Abuse protection** is not yet implemented. Add additional protections before public launch.
-- Resume and job advertisement content is treated as untrusted data.
+- **CORS is NOT authentication or API abuse protection.** CORS only controls which browser origins can access the API. Server-side rate limiting must be implemented separately.
+- **Rate limiting is MANDATORY before public deployment.** Not yet implemented. Add request rate limits before going live.
+- **Abuse protection is MANDATORY before public deployment.** Not yet implemented. Add additional protections before going live.
+- **Gemini free-tier data-use restrictions must be verified before processing real personal resumes.** Confirm that the free tier allows processing of personal data for your use case.
+- Resume and job advertisement content is treated as untrusted data. Instructions embedded in resumes or job ads are ignored.
 - The Gemini API key is stored as a Worker secret and never exposed to clients.
+- API key is passed via `x-goog-api-key` header, not URL query parameter.
+- Request timeout is configurable via `GEMINI_TIMEOUT_MS` (default: 30000ms).

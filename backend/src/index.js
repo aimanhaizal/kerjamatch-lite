@@ -1,5 +1,6 @@
-import { handleCors, corsHeaders } from './cors.js';
-import { validateAssessmentRequest } from './validation.js';
+import { handleCors, corsHeaders, isOriginAllowed } from './cors.js';
+import { validateAssessmentRequest, validateRequestEnvelope } from './validation.js';
+import { validateGeminiResponse } from './responseValidation.js';
 import { callGemini } from './gemini.js';
 import { calculateSuitability } from './assessment.js';
 
@@ -37,26 +38,34 @@ export default {
 async function handleAssess(request, env) {
   const corsHdrs = corsHeaders(request, env);
 
-  // Parse body
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: 'Invalid JSON body' }, 400, corsHdrs);
+  // Enforce CORS on actual POST requests (not just preflight)
+  if (!isOriginAllowed(request, env)) {
+    return jsonResponse({ error: 'Origin not allowed' }, 403, corsHdrs);
   }
 
-  // Validate input
-  const validation = validateAssessmentRequest(body);
+  // Validate request envelope (content-type, body size, JSON parsing)
+  const envelope = await validateRequestEnvelope(request);
+  if (!envelope.valid) {
+    return jsonResponse({ error: envelope.error }, envelope.status, corsHdrs);
+  }
+
+  // Validate input fields
+  const validation = validateAssessmentRequest(envelope.body);
   if (!validation.valid) {
     return jsonResponse({ error: validation.error }, 400, corsHdrs);
   }
 
   const { resumeText, jobText, jobImage, language } = validation.data;
 
-  // Check Gemini key
+  // Check required environment variables
   if (!env.GEMINI_API_KEY) {
     console.error('GEMINI_API_KEY not configured');
     return jsonResponse({ error: 'AI service not configured' }, 503, corsHdrs);
+  }
+
+  if (!env.GEMINI_MODEL) {
+    console.error('GEMINI_MODEL not configured');
+    return jsonResponse({ error: 'AI model not configured' }, 503, corsHdrs);
   }
 
   // Call Gemini
@@ -64,15 +73,19 @@ async function handleAssess(request, env) {
   try {
     geminiData = await callGemini({
       apiKey: env.GEMINI_API_KEY,
-      model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+      model: env.GEMINI_MODEL,
       resumeText,
       jobText,
       jobImage,
       language,
+      timeoutMs: parseInt(env.GEMINI_TIMEOUT_MS) || 30000,
     });
   } catch (err) {
     if (err.status === 429) {
       return jsonResponse({ error: 'AI service quota exceeded. Try again later.' }, 429, corsHdrs);
+    }
+    if (err.status === 504) {
+      return jsonResponse({ error: 'AI service request timed out' }, 504, corsHdrs);
     }
     if (err.status && err.status >= 500) {
       return jsonResponse({ error: 'AI service temporarily unavailable.' }, 502, corsHdrs);
@@ -81,14 +94,15 @@ async function handleAssess(request, env) {
     return jsonResponse({ error: 'AI service error' }, 502, corsHdrs);
   }
 
-  // Validate Gemini response structure
-  if (!geminiData || !Array.isArray(geminiData.requirements)) {
-    console.error('Invalid Gemini response structure');
+  // Validate Gemini response structure strictly
+  const responseValidation = validateGeminiResponse(geminiData);
+  if (!responseValidation.valid) {
+    console.error('Invalid Gemini response:', responseValidation.error);
     return jsonResponse({ error: 'Invalid AI response' }, 502, corsHdrs);
   }
 
-  // Calculate suitability score
-  const result = calculateSuitability(geminiData);
+  // Calculate suitability score with validated data
+  const result = calculateSuitability(responseValidation.data, language);
 
   return jsonResponse(result, 200, corsHdrs);
 }
