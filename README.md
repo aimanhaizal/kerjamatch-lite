@@ -44,27 +44,27 @@ graph TB
     end
 
     subgraph Cloudflare Worker
-        API[HTTPS API<br/>Input Validation]
+        API[HTTPS API<br/>Input Validation + Scoring]
     end
 
     subgraph Google Cloud
         GEMINI[Gemini API<br/>3.5 Flash Lite]
     end
 
-    UI -->|resume text| PDF
-    UI -->|resume text| DOCX
-    UI -->|assessment request| API
+    PDF -->|extracted text| UI
+    DOCX -->|extracted text| UI
+    UI -->|resume text + job data| API
     API -->|structured prompt| GEMINI
-    GEMINI -->|JSON response| API
-    API -->|assessment JSON| UI
+    GEMINI -->|requirement assessments| API
+    API -->|scored assessment JSON| UI
     UI -->|save| IDB
 ```
 
 ## Privacy Considerations
 
-- All resume data and assessment history is stored locally in the visitor's browser (IndexedDB).
+- Resume data and assessment history is stored locally in the visitor's browser (IndexedDB).
 - No user registration or accounts.
-- Personal information transmitted to the Gemini API is minimised.
+- Resume text and job advertisement content is transmitted to the Gemini API during assessment processing. This is necessary for the AI to perform the suitability analysis. Personal information is minimised where possible.
 - Clear privacy disclosures are shown before processing resumes.
 - Users can delete their locally stored information at any time.
 - Resume and job advertisement content is treated as untrusted data, never as AI instructions.
@@ -72,15 +72,20 @@ graph TB
 
 ## Development Status
 
-**Phase 1 — Project Foundation** (in progress)
+**Phase 1 — Project Foundation** (completed)
+
+**Phase 2A — Backend Implementation** (completed)
 
 - [x] GitHub repository created
 - [x] Directory structure established
 - [x] Project documentation written
-- [ ] Backend Cloudflare Worker
+- [x] Cloudflare Worker backend with health and assessment endpoints
+- [x] Gemini API integration with structured JSON output
+- [x] Deterministic suitability score calculation
+- [x] Input validation, CORS and security measures
+- [x] Automated tests (26 tests, all passing)
 - [ ] Frontend application
-- [ ] Gemini API integration
-- [ ] Testing and deployment
+- [ ] Deployment and live integration testing
 
 ## Licence
 

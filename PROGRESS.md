@@ -13,14 +13,31 @@
 - [x] Added MIT `LICENSE`
 - [x] Committed and pushed initial project foundation
 
+### Phase 2A — Backend Implementation
+- [x] Scaffolded Cloudflare Worker project (`backend/package.json`, `wrangler.toml`)
+- [x] Implemented `GET /health` endpoint
+- [x] Implemented `POST /api/assess` endpoint with resume + job input
+- [x] Integrated Google Gemini API with structured JSON output
+- [x] Supported text and inline image inputs for job advertisements
+- [x] Supported language preference (English / Bahasa Malaysia)
+- [x] Implemented deterministic weighted suitability score calculation
+- [x] Implemented input validation (size limits, MIME types, base64, required fields)
+- [x] Implemented configurable CORS with `ALLOWED_ORIGINS`
+- [x] Handled OPTIONS preflight requests
+- [x] Added `.dev.vars.example` for local secret configuration
+- [x] Wrote backend setup and deployment documentation (`backend/README.md`)
+- [x] Created automated tests (26 tests across 12 suites, all passing)
+- [x] Updated root `.gitignore` to exclude `.dev.vars`
+- [x] Corrected Mermaid architecture diagram in `README.md`
+- [x] Clarified privacy disclosures regarding Gemini data transmission
+
 ## Pending Phases
 
-### Phase 2 — Backend Cloudflare Worker
-- [ ] Scaffold Cloudflare Worker project
-- [ ] Implement assessment API endpoint
-- [ ] Integrate Google Gemini API (verify model identifiers)
-- [ ] Implement input validation and structured JSON responses
-- [ ] Add CORS configuration for MuleRun Pages origin
+### Phase 2B — Backend Hardening (before public launch)
+- [ ] Server-side rate limiting and API abuse protection
+- [ ] Verify exact Gemini model identifier through live testing
+- [ ] Verify Gemini free-tier token limits and rate limits
+- [ ] Verify Cloudflare Worker request size limits for image uploads
 
 ### Phase 3 — Frontend Application
 - [ ] Build responsive HTML/CSS/JS interface
@@ -40,11 +57,11 @@
 
 ## Unresolved Technical Questions
 
-1. **Gemini model identifier:** Exact model ID for Gemini 3.5 Flash Lite needs verification. Alternative: Gemini 3.1 Flash Lite.
-2. **Gemini free-tier limits:** Token limits, rate limits and multimodal input constraints need verification before implementation.
+1. **Gemini model identifier:** Exact model ID for Gemini 3.5 Flash Lite needs live verification. The placeholder `gemini-3.5-flash-lite` is configured in `wrangler.toml` and must be confirmed before deployment.
+2. **Gemini free-tier limits:** Token limits, rate limits and multimodal input constraints need verification before public launch.
 3. **DOCX parsing library:** Need to select a browser-compatible DOCX parsing library (e.g., mammoth.js) that does not require a build step or is available via CDN.
 4. **Cloudflare Worker size limits:** Request and response size limits for the Worker need verification, especially for base64-encoded image uploads.
 
 ## Next Implementation Task
 
-**Phase 2 — Backend Cloudflare Worker:** Scaffold the Cloudflare Worker project, implement the assessment API endpoint, and integrate the Google Gemini API.
+**Phase 3 — Frontend Application:** Build the responsive frontend interface with resume parsing, job input, assessment display and IndexedDB persistence.

@@ -1,0 +1,10 @@
+{
+  "name": "kerjamatch-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI-assisted job suitability assessment for Malaysian job seekers",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
