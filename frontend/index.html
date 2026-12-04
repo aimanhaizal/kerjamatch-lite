@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-assisted job suitability assessment for Malaysian job seekers">
+  <title>KerjaMatch Lite</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <h1 class="app-title">KerjaMatch Lite</h1>
+      <div class="header-controls">
+        <button id="language-toggle" class="btn-language" aria-label="Switch language">
+          <span data-i18n="language.label">BM</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="app-nav">
+    <div class="container">
+      <button class="nav-item active" data-view="home">
+        <span class="nav-icon">🏠</span>
+        <span data-i18n="nav.home">Home</span>
+      </button>
+      <button class="nav-item" data-view="history">
+        <span class="nav-icon">📋</span>
+        <span data-i18n="nav.history">History</span>
+      </button>
+      <button class="nav-item" data-view="resume">
+        <span class="nav-icon">👤</span>
+        <span data-i18n="nav.resume">My Resume</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <!-- Home View -->
+    <section id="view-home" class="view active">
+      <div class="container">
+        <div class="view-header">
+          <h2 data-i18n="home.title">Check Your Job Suitability</h2>
+          <p class="view-subtitle" data-i18n="home.subtitle">Upload your resume and a job advertisement to see how well you match.</p>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="home.resume.title">Your Resume</h3>
+          <div class="upload-area" id="resume-upload-area">
+            <div class="upload-icon">📄</div>
+            <p data-i18n="home.resume.placeholder">Upload PDF or DOCX resume</p>
+            <p class="upload-hint" data-i18n="home.resume.hint">Coming soon</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="home.job.title">Job Advertisement</h3>
+          <div class="tab-group">
+            <button class="tab-btn active" data-tab="image" data-i18n="home.job.tab.image">Upload Image</button>
+            <button class="tab-btn" data-tab="text" data-i18n="home.job.tab.text">Paste Text</button>
+          </div>
+          
+          <div id="tab-image" class="tab-content active">
+            <div class="upload-area" id="job-image-upload-area">
+              <div class="upload-icon">🖼️</div>
+              <p data-i18n="home.job.image.placeholder">Upload screenshot or photo of job ad</p>
+              <p class="upload-hint" data-i18n="home.job.image.hint">Coming soon</p>
+            </div>
+          </div>
+
+          <div id="tab-text" class="tab-content">
+            <textarea id="job-text-input" class="text-input" rows="8" data-i18n-placeholder="home.job.text.placeholder" placeholder="Paste job description here..."></textarea>
+          </div>
+        </div>
+
+        <button id="check-suitability-btn" class="btn-primary btn-large" disabled>
+          <span data-i18n="home.check">Check Suitability</span>
+        </button>
+
+        <div class="privacy-notice">
+          <div class="notice-icon">ℹ️</div>
+          <div class="notice-content">
+            <p class="notice-title" data-i18n="privacy.title">Privacy Notice</p>
+            <p data-i18n="privacy.competition">This is a competition prototype.</p>
+            <p data-i18n="privacy.processing">Resume and job information will be processed by an external AI service for assessment.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History View -->
+    <section id="view-history" class="view">
+      <div class="container">
+        <div class="view-header">
+          <h2 data-i18n="history.title">Assessment History</h2>
+        </div>
+
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3 data-i18n="history.empty.title">No Assessments Yet</h3>
+          <p data-i18n="history.empty.description">Your assessed job opportunities will appear here.</p>
+          <p class="empty-hint" data-i18n="history.empty.hint">Coming soon</p>
+        </div>
+
+        <div class="sort-controls" style="display: none;">
+          <label data-i18n="history.sort">Sort by:</label>
+          <select id="history-sort">
+            <option value="date" data-i18n="history.sort.date">Date</option>
+            <option value="score" data-i18n="history.sort.score">Suitability</option>
+          </select>
+        </div>
+
+        <div id="history-list" class="assessment-list">
+          <!-- Future assessment cards will be inserted here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Resume View -->
+    <section id="view-resume" class="view">
+      <div class="container">
+        <div class="view-header">
+          <h2 data-i18n="resume.title">My Resume</h2>
+        </div>
+
+        <div class="empty-state">
+          <div class="empty-icon">👤</div>
+          <h3 data-i18n="resume.empty.title">No Resume Saved</h3>
+          <p data-i18n="resume.empty.description">Upload your resume to use it for multiple job assessments.</p>
+          <p class="empty-hint" data-i18n="resume.empty.hint">Coming soon</p>
+        </div>
+
+        <div id="resume-details" class="resume-card" style="display: none;">
+          <!-- Future resume details will be shown here -->
+        </div>
+
+        <div class="resume-actions" style="display: none;">
+          <button class="btn-secondary" id="replace-resume-btn" data-i18n="resume.replace">Replace Resume</button>
+          <button class="btn-danger" id="delete-resume-btn" data-i18n="resume.delete">Delete Resume</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p data-i18n="footer.text">KerjaMatch Lite — Competition Prototype</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

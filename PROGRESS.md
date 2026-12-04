@@ -69,6 +69,24 @@
 - [x] Structured output schema configuration confirmed compatible with the model
 - [x] Dependency audit completed — 6 vulnerabilities (1 low, 5 high) all in development tooling only
 
+### Phase 3A — Frontend Foundation and Browser Connectivity
+- [x] Created static HTML/CSS/JS frontend with three views (Home, History, Resume)
+- [x] Implemented responsive mobile-first design with teal/emerald accent colors
+- [x] Implemented bilingual support (English / Bahasa Malaysia) with language toggle
+- [x] Created modular JavaScript architecture (i18n, router, api, app modules)
+- [x] Implemented view navigation between Home, History, and Resume
+- [x] Created reusable API client for backend communication
+- [x] Implemented privacy notice explaining AI processing
+- [x] Deployed frontend to MuleRun Pages: https://7e48w84s.mule.page/
+- [x] Verified browser connectivity to backend (GET /health returns 200)
+- [x] Verified API connectivity test (POST /api/assess with invalid input returns 400)
+- [x] Confirmed no CORS or CSP errors in browser console
+- [x] Verified public accessibility without authentication
+- [x] Tested mobile layout (375px viewport)
+- [x] Tested desktop layout
+- [x] Confirmed navigation between views works correctly
+- [x] Confirmed language switching works correctly
+
 ## Pending Phases
 
 ### Phase 2B — Backend Hardening (MANDATORY before public launch)
@@ -78,21 +96,22 @@
 - [ ] Verify Cloudflare Worker request size limits for image uploads
 - [x] Run `npm audit fix` to remediate development dependency vulnerabilities (does not affect production Worker runtime)
 
-### Phase 3 — Frontend Application
-- [ ] Build responsive HTML/CSS/JS interface
+### Phase 3B — Frontend Full Implementation (next)
 - [ ] Implement PDF resume parsing (browser-side)
 - [ ] Implement DOCX resume parsing (browser-side)
-- [ ] Implement job advertisement upload (image) and text input
-- [ ] Implement IndexedDB persistence layer
-- [ ] Build assessment results display
-- [ ] Implement bilingual support (EN / BM)
-- [ ] Implement assessment history and ranking view
+- [ ] Implement job advertisement image upload with base64 encoding
+- [ ] Implement IndexedDB persistence layer for resume and assessment history
+- [ ] Build full assessment submission flow with loading states
+- [ ] Build assessment results display with score visualization
+- [ ] Implement assessment history cards with sorting
+- [ ] Implement resume management (save, replace, delete)
+- [ ] Add error handling and user feedback for all operations
 
 ### Phase 4 — Integration and Testing
 - [ ] End-to-end testing with fictional resumes and job ads
-- [ ] Mobile responsiveness testing
+- [ ] Mobile responsiveness testing across devices
 - [ ] Privacy disclosure review
-- [ ] Deploy to MuleRun Pages
+- [ ] Performance optimization
 
 ## Unresolved Technical Questions
 
@@ -191,4 +210,45 @@
 
 ## Next Implementation Task
 
-**Phase 2B — Backend Hardening:** Implement rate limiting and verify Gemini free-tier data-use restrictions before processing real personal resumes.
+**Phase 3B — Frontend Full Implementation:** Implement PDF/DOCX resume parsing, job image upload, IndexedDB persistence, full assessment submission flow, and results display.
+
+## Phase 3A Test Results
+
+### Deployment
+- **Frontend URL:** https://7e48w84s.mule.page/
+- **Backend URL:** https://kerjamatch-lite.aiman-hafiy.workers.dev
+- **Deployment method:** MuleRun Pages (static site)
+- **Accessibility:** Public, no authentication required
+
+### Browser Connectivity Tests
+- ✓ GET /health from browser returns 200 OK
+- ✓ POST /api/assess with invalid input returns 400 (expected)
+- ✓ No CORS errors in browser console
+- ✓ No Content Security Policy violations
+- ✓ API client successfully communicates with backend
+
+### UI Functionality Tests
+- ✓ Home view displays correctly
+- ✓ History view displays empty state
+- ✓ Resume view displays empty state
+- ✓ Navigation between views works
+- ✓ Language toggle switches between English and Bahasa Malaysia
+- ✓ All translations apply correctly
+- ✓ Privacy notice displays correctly
+- ✓ Tab switching (Upload Image / Paste Text) works
+- ✓ Responsive layout at 375px (mobile)
+- ✓ Responsive layout at desktop width
+
+### Files Created
+- `frontend/index.html` - Main HTML structure with three views
+- `frontend/css/styles.css` - Mobile-first responsive styles
+- `frontend/js/app.js` - Main application logic
+- `frontend/js/api.js` - Backend API client
+- `frontend/js/i18n.js` - Internationalization module
+- `frontend/js/router.js` - View navigation module
+
+### Architecture
+- Modular ES6 modules with clean separation of concerns
+- No external dependencies
+- No build step required
+- Independently deployable to any static hosting provider

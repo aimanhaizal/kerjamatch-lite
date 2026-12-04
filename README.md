@@ -76,16 +76,25 @@ graph TB
 
 **Phase 2A — Backend Implementation** (completed)
 
+**Phase 2A.1 — Backend Code Review Corrections** (completed)
+
+**Phase 2C — Live Backend Integration Testing** (completed)
+
+**Phase 3A — Frontend Foundation** (completed)
+
 - [x] GitHub repository created
 - [x] Directory structure established
 - [x] Project documentation written
-- [x] Cloudflare Worker backend with health and assessment endpoints
+- [x] Cloudflare Worker backend deployed
 - [x] Gemini API integration with structured JSON output
 - [x] Deterministic suitability score calculation
 - [x] Input validation, CORS and security measures
-- [x] Automated tests (26 tests, all passing)
-- [ ] Frontend application
-- [ ] Deployment and live integration testing
+- [x] Automated tests (45 tests, all passing)
+- [x] Frontend application with three views (Home, History, Resume)
+- [x] Bilingual support (English / Bahasa Malaysia)
+- [x] Responsive mobile-first design
+- [x] Browser connectivity to backend verified
+- [x] Deployed to MuleRun Pages: https://7e48w84s.mule.page/
 
 ## Licence
 
