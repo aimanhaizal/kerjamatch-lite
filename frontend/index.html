@@ -6,6 +6,8 @@
   <meta name="description" content="AI-assisted job suitability assessment for Malaysian job seekers">
   <title>KerjaMatch Lite</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="libs/pdf.min.js"></script>
+  <script src="libs/mammoth.browser.min.js"></script>
 </head>
 <body>
   <header class="app-header">
@@ -48,9 +50,23 @@
         <div class="card">
           <h3 data-i18n="home.resume.title">Your Resume</h3>
           <div class="upload-area" id="resume-upload-area">
+            <input type="file" id="resume-file-input" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;">
             <div class="upload-icon">📄</div>
             <p data-i18n="home.resume.placeholder">Upload PDF or DOCX resume</p>
-            <p class="upload-hint" data-i18n="home.resume.hint">Coming soon</p>
+            <p class="upload-hint" data-i18n="home.resume.hint">Maximum 5 MiB</p>
+          </div>
+          <div id="resume-status" class="status-message" style="display: none;"></div>
+          <div id="resume-preview-container" class="preview-container" style="display: none;">
+            <div class="preview-header">
+              <span id="resume-filename" class="filename"></span>
+              <button id="resume-remove-btn" class="btn-icon" title="Remove" data-i18n-title="resume.remove">✕</button>
+            </div>
+            <div class="preview-content">
+              <details>
+                <summary data-i18n="resume.preview">Preview extracted text</summary>
+                <pre id="resume-text-preview" class="text-preview"></pre>
+              </details>
+            </div>
           </div>
         </div>
 
@@ -63,14 +79,28 @@
           
           <div id="tab-image" class="tab-content active">
             <div class="upload-area" id="job-image-upload-area">
+              <input type="file" id="job-image-file-input" accept="image/jpeg,image/png,image/webp" style="display: none;">
               <div class="upload-icon">🖼️</div>
               <p data-i18n="home.job.image.placeholder">Upload screenshot or photo of job ad</p>
-              <p class="upload-hint" data-i18n="home.job.image.hint">Coming soon</p>
+              <p class="upload-hint" data-i18n="home.job.image.hint">JPEG, PNG, or WebP (max 3 MiB)</p>
+            </div>
+            <div id="job-image-status" class="status-message" style="display: none;"></div>
+            <div id="job-image-preview-container" class="preview-container" style="display: none;">
+              <div class="preview-header">
+                <span id="job-image-filename" class="filename"></span>
+                <button id="job-image-remove-btn" class="btn-icon" title="Remove" data-i18n-title="job.image.remove">✕</button>
+              </div>
+              <div class="preview-content">
+                <img id="job-image-preview" class="image-preview" alt="Job advertisement preview">
+              </div>
             </div>
           </div>
 
           <div id="tab-text" class="tab-content">
             <textarea id="job-text-input" class="text-input" rows="8" data-i18n-placeholder="home.job.text.placeholder" placeholder="Paste job description here..."></textarea>
+            <div class="char-count">
+              <span id="job-text-count">0</span> / 15,000
+            </div>
           </div>
         </div>
 
@@ -82,7 +112,6 @@
           <div class="notice-icon">ℹ️</div>
           <div class="notice-content">
             <p class="notice-title" data-i18n="privacy.title">Privacy Notice</p>
-            <p data-i18n="privacy.competition">This is a competition prototype.</p>
             <p data-i18n="privacy.processing">Resume and job information will be processed by an external AI service for assessment.</p>
           </div>
         </div>
@@ -124,18 +153,38 @@
           <h2 data-i18n="resume.title">My Resume</h2>
         </div>
 
-        <div class="empty-state">
+        <div id="resume-empty-state" class="empty-state">
           <div class="empty-icon">👤</div>
           <h3 data-i18n="resume.empty.title">No Resume Saved</h3>
-          <p data-i18n="resume.empty.description">Upload your resume to use it for multiple job assessments.</p>
-          <p class="empty-hint" data-i18n="resume.empty.hint">Coming soon</p>
+          <p data-i18n="resume.empty.description">Upload your resume on the Home page to save it for multiple job assessments.</p>
         </div>
 
         <div id="resume-details" class="resume-card" style="display: none;">
-          <!-- Future resume details will be shown here -->
+          <div class="resume-info">
+            <div class="resume-info-row">
+              <span class="label" data-i18n="resume.filename">Filename:</span>
+              <span id="resume-detail-filename" class="value"></span>
+            </div>
+            <div class="resume-info-row">
+              <span class="label" data-i18n="resume.type">Type:</span>
+              <span id="resume-detail-type" class="value"></span>
+            </div>
+            <div class="resume-info-row">
+              <span class="label" data-i18n="resume.uploaded">Uploaded:</span>
+              <span id="resume-detail-timestamp" class="value"></span>
+            </div>
+            <div class="resume-info-row">
+              <span class="label" data-i18n="resume.characters">Characters:</span>
+              <span id="resume-detail-chars" class="value"></span>
+            </div>
+          </div>
+          <details class="resume-text-details">
+            <summary data-i18n="resume.viewText">View extracted text</summary>
+            <pre id="resume-detail-text" class="text-preview"></pre>
+          </details>
         </div>
 
-        <div class="resume-actions" style="display: none;">
+        <div id="resume-actions" class="resume-actions" style="display: none;">
           <button class="btn-secondary" id="replace-resume-btn" data-i18n="resume.replace">Replace Resume</button>
           <button class="btn-danger" id="delete-resume-btn" data-i18n="resume.delete">Delete Resume</button>
         </div>
@@ -145,7 +194,7 @@
 
   <footer class="app-footer">
     <div class="container">
-      <p data-i18n="footer.text">KerjaMatch Lite — Competition Prototype</p>
+      <p data-i18n="footer.text">KerjaMatch Lite</p>
     </div>
   </footer>
 

@@ -439,3 +439,175 @@ select:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* Status messages */
+.status-message {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.status-processing {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #3b82f6;
+}
+
+.status-success {
+  background-color: #d1fae5;
+  color: #065f46;
+  border: 1px solid #10b981;
+}
+
+.status-error {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #ef4444;
+}
+
+/* Preview containers */
+.preview-container {
+  margin-top: 1rem;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filename {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  color: var(--color-text-light);
+  cursor: pointer;
+  font-size: 1.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.btn-icon:hover {
+  background-color: var(--color-border);
+  color: var(--color-danger);
+}
+
+.preview-content {
+  padding: 1rem;
+}
+
+/* Text preview */
+.text-preview {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  max-height: 300px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: var(--color-text);
+}
+
+/* Image preview */
+.image-preview {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+/* Character count */
+.char-count {
+  margin-top: 0.5rem;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--color-text-light);
+}
+
+/* Resume details */
+.resume-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.resume-info {
+  margin-bottom: 1rem;
+}
+
+.resume-info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.resume-info-row:last-child {
+  border-bottom: none;
+}
+
+.resume-info-row .label {
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+.resume-info-row .value {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.resume-text-details {
+  margin-top: 1rem;
+}
+
+.resume-text-details summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding: 0.5rem 0;
+  color: var(--color-primary);
+}
+
+.resume-text-details summary:hover {
+  color: var(--color-primary-dark);
+}
+
+/* Details element styling */
+details summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding: 0.5rem 0;
+  color: var(--color-primary);
+  user-select: none;
+}
+
+details summary:hover {
+  color: var(--color-primary-dark);
+}
+
+details[open] summary {
+  margin-bottom: 0.5rem;
+}

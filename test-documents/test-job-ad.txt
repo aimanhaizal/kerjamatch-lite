@@ -1,0 +1,19 @@
+JOB VACANCY
+
+Software Engineer
+Innovatech Sdn Bhd
+Location: Kuala Lumpur
+Salary: RM 8,000 - RM 12,000
+
+REQUIREMENTS:
+1. Bachelor degree in Computer Science or related field
+2. Minimum 3 years of experience in software development
+3. Proficiency in JavaScript and modern frameworks
+4. Experience with cloud platforms (AWS/Azure/GCP)
+5. Strong problem-solving skills
+6. Good communication skills in English and Bahasa Malaysia
+
+NICE TO HAVE:
+1. Experience with microservices architecture
+2. Knowledge of DevOps practices
+3. Professional certifications

@@ -16,18 +16,18 @@ const translations = {
     'home.subtitle': 'Upload your resume and a job advertisement to see how well you match.',
     'home.resume.title': 'Your Resume',
     'home.resume.placeholder': 'Upload PDF or DOCX resume',
-    'home.resume.hint': 'Coming soon',
+    'home.resume.hint': 'Maximum 5 MiB',
     'home.job.title': 'Job Advertisement',
     'home.job.tab.image': 'Upload Image',
     'home.job.tab.text': 'Paste Text',
     'home.job.image.placeholder': 'Upload screenshot or photo of job ad',
-    'home.job.image.hint': 'Coming soon',
+    'home.job.image.hint': 'JPEG, PNG, or WebP (max 3 MiB)',
     'home.job.text.placeholder': 'Paste job description here...',
     'home.check': 'Check Suitability',
+    'home.check.comingSoon': 'Assessment submission coming soon',
 
     // Privacy notice
     'privacy.title': 'Privacy Notice',
-    'privacy.competition': 'This is a competition prototype.',
     'privacy.processing': 'Resume and job information will be processed by an external AI service for assessment.',
 
     // History view
@@ -42,13 +42,27 @@ const translations = {
     // Resume view
     'resume.title': 'My Resume',
     'resume.empty.title': 'No Resume Saved',
-    'resume.empty.description': 'Upload your resume to use it for multiple job assessments.',
-    'resume.empty.hint': 'Coming soon',
+    'resume.empty.description': 'Upload your resume on the Home page to save it for multiple job assessments.',
     'resume.replace': 'Replace Resume',
     'resume.delete': 'Delete Resume',
+    'resume.preview': 'Preview extracted text',
+    'resume.viewText': 'View extracted text',
+    'resume.filename': 'Filename:',
+    'resume.type': 'Type:',
+    'resume.uploaded': 'Uploaded:',
+    'resume.characters': 'Characters:',
+    'resume.remove': 'Remove',
+
+    // Job image
+    'job.image.remove': 'Remove',
+
+    // Status messages
+    'status.processing': 'Processing...',
+    'status.success': 'Success!',
+    'status.error': 'Error',
 
     // Footer
-    'footer.text': 'KerjaMatch Lite — Competition Prototype'
+    'footer.text': 'KerjaMatch Lite'
   },
 
   bm: {
@@ -63,18 +77,18 @@ const translations = {
     'home.subtitle': 'Muat naik resume dan iklan kerja untuk melihat sejauh mana padanan anda.',
     'home.resume.title': 'Resume Anda',
     'home.resume.placeholder': 'Muat naik resume PDF atau DOCX',
-    'home.resume.hint': 'Akan datang',
+    'home.resume.hint': 'Maksimum 5 MiB',
     'home.job.title': 'Iklan Kerja',
     'home.job.tab.image': 'Muat Naik Imej',
     'home.job.tab.text': 'Tampal Teks',
     'home.job.image.placeholder': 'Muat naik tangkapan skrin atau foto iklan kerja',
-    'home.job.image.hint': 'Akan datang',
+    'home.job.image.hint': 'JPEG, PNG, atau WebP (maks 3 MiB)',
     'home.job.text.placeholder': 'Tampal huraian kerja di sini...',
     'home.check': 'Semak Kesesuaian',
+    'home.check.comingSoon': 'Penyerahan penilaian akan datang',
 
     // Privacy notice
     'privacy.title': 'Notis Privasi',
-    'privacy.competition': 'Ini adalah prototaip pertandingan.',
     'privacy.processing': 'Maklumat resume dan kerja akan diproses oleh perkhidmatan AI luaran untuk penilaian.',
 
     // History view
@@ -89,13 +103,27 @@ const translations = {
     // Resume view
     'resume.title': 'Resume Saya',
     'resume.empty.title': 'Tiada Resume Disimpan',
-    'resume.empty.description': 'Muat naik resume anda untuk digunakan dalam beberapa penilaian kerja.',
-    'resume.empty.hint': 'Akan datang',
+    'resume.empty.description': 'Muat naik resume anda di halaman Utama untuk menyimpannya bagi beberapa penilaian kerja.',
     'resume.replace': 'Ganti Resume',
     'resume.delete': 'Padam Resume',
+    'resume.preview': 'Pratonton teks yang diekstrak',
+    'resume.viewText': 'Lihat teks yang diekstrak',
+    'resume.filename': 'Nama fail:',
+    'resume.type': 'Jenis:',
+    'resume.uploaded': 'Dimuat naik:',
+    'resume.characters': 'Aksara:',
+    'resume.remove': 'Buang',
+
+    // Job image
+    'job.image.remove': 'Buang',
+
+    // Status messages
+    'status.processing': 'Memproses...',
+    'status.success': 'Berjaya!',
+    'status.error': 'Ralat',
 
     // Footer
-    'footer.text': 'KerjaMatch Lite — Prototaip Pertandingan'
+    'footer.text': 'KerjaMatch Lite'
   }
 };
 
@@ -137,6 +165,12 @@ export function setLanguage(lang) {
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
     el.placeholder = t(key);
+  });
+
+  // Update all elements with data-i18n-title attribute
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const key = el.getAttribute('data-i18n-title');
+    el.title = t(key);
   });
 }
 

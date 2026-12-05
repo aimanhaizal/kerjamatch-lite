@@ -87,6 +87,28 @@
 - [x] Confirmed navigation between views works correctly
 - [x] Confirmed language switching works correctly
 
+### Phase 3B — File Processing and Persistent Resume Storage
+- [x] Integrated PDF.js library (v3.11.174) for PDF text extraction
+- [x] Integrated Mammoth.js library (v1.8.0) for DOCX text extraction
+- [x] Implemented resume parser module with file validation (5 MiB limit, 30,000 char limit)
+- [x] Implemented IndexedDB storage module for persistent resume data
+- [x] Implemented automatic resume restoration on page load
+- [x] Implemented resume management (upload, preview, replace, delete)
+- [x] Implemented job advertisement text input with character count (15,000 char limit)
+- [x] Implemented job advertisement image upload with preview
+- [x] Implemented image processing module (resize, compress, base64 encoding)
+- [x] Added image size validation (3 MiB decoded limit)
+- [x] Added support for JPEG, PNG, and WebP image formats
+- [x] Implemented collapsible text preview for resume content
+- [x] Added status messages for processing, success, and error states
+- [x] Updated all UI translations for English and Bahasa Malaysia
+- [x] Removed "competition prototype" text from privacy notice
+- [x] Updated footer to remove prototype reference
+- [x] Created test document generator script
+- [x] Generated test PDF and DOCX resumes for verification
+- [x] Deployed updated frontend to MuleRun Pages (V4)
+- [x] Verified all new functionality works correctly
+
 ## Pending Phases
 
 ### Phase 2B — Backend Hardening (MANDATORY before public launch)
@@ -96,16 +118,20 @@
 - [ ] Verify Cloudflare Worker request size limits for image uploads
 - [x] Run `npm audit fix` to remediate development dependency vulnerabilities (does not affect production Worker runtime)
 
-### Phase 3B — Frontend Full Implementation (next)
-- [ ] Implement PDF resume parsing (browser-side)
-- [ ] Implement DOCX resume parsing (browser-side)
-- [ ] Implement job advertisement image upload with base64 encoding
-- [ ] Implement IndexedDB persistence layer for resume and assessment history
-- [ ] Build full assessment submission flow with loading states
+### Phase 3C — Assessment Submission and Results Display (next)
+- [ ] Implement full assessment submission flow with backend API
+- [ ] Add loading states and progress indicators
 - [ ] Build assessment results display with score visualization
-- [ ] Implement assessment history cards with sorting
-- [ ] Implement resume management (save, replace, delete)
-- [ ] Add error handling and user feedback for all operations
+- [ ] Implement requirement-by-requirement breakdown display
+- [ ] Add strengths, gaps, and recommendations sections
+- [ ] Implement error handling for API failures
+- [ ] Add assessment result persistence to IndexedDB
+
+### Phase 3D — Assessment History and Management
+- [ ] Implement assessment history cards with sorting (by date, score)
+- [ ] Add assessment detail view
+- [ ] Implement assessment deletion
+- [ ] Add export functionality for assessment results
 
 ### Phase 4 — Integration and Testing
 - [ ] End-to-end testing with fictional resumes and job ads
@@ -210,7 +236,49 @@
 
 ## Next Implementation Task
 
-**Phase 3B — Frontend Full Implementation:** Implement PDF/DOCX resume parsing, job image upload, IndexedDB persistence, full assessment submission flow, and results display.
+**Phase 3C — Assessment Submission and Results Display:** Implement full assessment submission flow with backend API, loading states, results display with score visualization, and requirement breakdown.
+
+## Phase 3B Implementation Details
+
+### Dependencies Added
+- **PDF.js** v3.11.174 — PDF text extraction (Mozilla, Apache-2.0)
+- **Mammoth.js** v1.8.0 — DOCX text extraction (Scribd, MIT)
+- Both libraries self-hosted in `frontend/libs/` directory
+
+### Architecture Enhancements
+- **resumeParser.js** — Handles PDF/DOCX parsing with validation
+- **storage.js** — IndexedDB wrapper for persistent storage
+- **imageProcessor.js** — Image processing and base64 encoding
+- **app.js** — Updated with full state management and event handling
+
+### IndexedDB Schema
+- Database: `KerjaMatchLiteDB` (version 1)
+- Object stores: `resumes`, `assessments` (prepared for Phase 3D)
+- Resume data: `{ id, text, filename, fileType, fileSize, timestamp, extractedAt }`
+
+### File Size Limits
+- Resume files: 5 MiB max
+- Extracted resume text: 30,000 characters max
+- Job description text: 15,000 characters max
+- Job images: 3 MiB decoded size max
+- Supported image formats: JPEG, PNG, WebP
+
+### Test Documents Generated
+- `test-documents/test-resume.pdf` — Sample PDF resume (2.1 KB)
+- `test-documents/test-resume.docx` — Sample DOCX resume (9.9 KB)
+- `test-documents/test-job-ad.txt` — Sample job advertisement text (550 bytes)
+
+### Deployment
+- **Frontend URL:** https://7e48w84s.mule.page/
+- **Version:** V4 (updated with Phase 3B features)
+- **Files deployed:** 12 files (including libraries)
+- **Total size:** ~2.1 MB (including PDF.js and Mammoth.js)
+
+### Known Limitations
+- Scanned PDF resumes (image-only) are not supported — text extraction only
+- No OCR capability — users must provide text-based documents
+- Image compression may reduce quality for very large images
+- IndexedDB storage is browser-specific — no cross-device sync
 
 ## Phase 3A Test Results
 

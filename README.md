@@ -82,6 +82,8 @@ graph TB
 
 **Phase 3A — Frontend Foundation** (completed)
 
+**Phase 3B — File Processing and Persistent Resume Storage** (completed)
+
 - [x] GitHub repository created
 - [x] Directory structure established
 - [x] Project documentation written
@@ -94,7 +96,22 @@ graph TB
 - [x] Bilingual support (English / Bahasa Malaysia)
 - [x] Responsive mobile-first design
 - [x] Browser connectivity to backend verified
+- [x] PDF resume parsing with PDF.js
+- [x] DOCX resume parsing with Mammoth.js
+- [x] IndexedDB persistence for resume data
+- [x] Job advertisement image upload and processing
+- [x] Job description text input with validation
+- [x] Automatic resume restoration on page load
+- [x] Resume management (upload, preview, replace, delete)
 - [x] Deployed to MuleRun Pages: https://7e48w84s.mule.page/
+
+## Dependencies
+
+### Frontend Libraries
+- **PDF.js** v3.11.174 — PDF text extraction (Mozilla, Apache-2.0)
+- **Mammoth.js** v1.8.0 — DOCX text extraction (Scribd, MIT)
+
+Both libraries are self-hosted in the `frontend/libs/` directory.
 
 ## Licence
 
