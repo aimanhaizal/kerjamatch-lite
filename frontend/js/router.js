@@ -1,6 +1,6 @@
 /**
  * Router module for KerjaMatch Lite
- * Handles navigation between views (Home, History, Resume)
+ * Handles navigation between views (Home, Results, Resume)
  */
 
 let currentView = 'home';

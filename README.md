@@ -84,6 +84,8 @@ graph TB
 
 **Phase 3B — File Processing and Persistent Resume Storage** (completed)
 
+**Phase 3C — Live Assessment, Results and BM Language Improvements** (completed)
+
 - [x] GitHub repository created
 - [x] Directory structure established
 - [x] Project documentation written
@@ -92,17 +94,22 @@ graph TB
 - [x] Deterministic suitability score calculation
 - [x] Input validation, CORS and security measures
 - [x] Automated tests (45 tests, all passing)
-- [x] Frontend application with three views (Home, History, Resume)
-- [x] Bilingual support (English / Bahasa Malaysia)
+- [x] Frontend application with three views (Home, Results, Resume)
+- [x] Bilingual support (English / Bahasa Malaysia) with natural BM translations
 - [x] Responsive mobile-first design
 - [x] Browser connectivity to backend verified
-- [x] PDF resume parsing with PDF.js
+- [x] PDF resume parsing with PDF.js (CVE-2024-4367 mitigated)
 - [x] DOCX resume parsing with Mammoth.js
 - [x] IndexedDB persistence for resume data
 - [x] Job advertisement image upload and processing
 - [x] Job description text input with validation
 - [x] Automatic resume restoration on page load
 - [x] Resume management (upload, preview, replace, delete)
+- [x] Full assessment submission flow with error handling
+- [x] Comprehensive results display with score visualization
+- [x] Requirement-by-requirement breakdown with status indicators
+- [x] Strengths, gaps, and recommendations display
+- [x] "Assess Another Job" functionality
 - [x] Deployed to MuleRun Pages: https://7e48w84s.mule.page/
 
 ## Dependencies

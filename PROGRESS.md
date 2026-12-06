@@ -109,6 +109,25 @@
 - [x] Deployed updated frontend to MuleRun Pages (V4)
 - [x] Verified all new functionality works correctly
 
+### Phase 3C — Live Assessment, Results and BM Language Improvements
+- [x] Implemented full assessment submission flow with backend API
+- [x] Added loading states and duplicate submission prevention
+- [x] Built comprehensive assessment results display with score visualization
+- [x] Implemented requirement-by-requirement breakdown with status badges
+- [x] Added strengths, gaps, and recommendations sections
+- [x] Implemented mandatory requirement warnings (unmet and unverified)
+- [x] Added "Assess Another Job" functionality to preserve resume
+- [x] Improved Bahasa Malaysia translations for natural, conversational tone
+- [x] Fixed backend BM score explanation format (removed malformed text)
+- [x] Enhanced Gemini language instruction for natural BM output
+- [x] Mitigated PDF.js CVE-2024-4367 by disabling isEvalSupported
+- [x] Added Results view to navigation (replaced History placeholder)
+- [x] Implemented comprehensive error handling (network, timeout, quota, server errors)
+- [x] Added score explanation with clarification that it's not a job offer prediction
+- [x] Updated all CSS for results display with responsive design
+- [x] Deployed updated frontend to MuleRun Pages (V5)
+- [x] Verified end-to-end assessment flow works correctly
+
 ## Pending Phases
 
 ### Phase 2B — Backend Hardening (MANDATORY before public launch)
@@ -118,17 +137,9 @@
 - [ ] Verify Cloudflare Worker request size limits for image uploads
 - [x] Run `npm audit fix` to remediate development dependency vulnerabilities (does not affect production Worker runtime)
 
-### Phase 3C — Assessment Submission and Results Display (next)
-- [ ] Implement full assessment submission flow with backend API
-- [ ] Add loading states and progress indicators
-- [ ] Build assessment results display with score visualization
-- [ ] Implement requirement-by-requirement breakdown display
-- [ ] Add strengths, gaps, and recommendations sections
-- [ ] Implement error handling for API failures
-- [ ] Add assessment result persistence to IndexedDB
-
-### Phase 3D — Assessment History and Management
-- [ ] Implement assessment history cards with sorting (by date, score)
+### Phase 3D — Assessment History and Management (next)
+- [ ] Implement persistent assessment history storage in IndexedDB
+- [ ] Build assessment history cards with sorting (by date, score)
 - [ ] Add assessment detail view
 - [ ] Implement assessment deletion
 - [ ] Add export functionality for assessment results
@@ -279,6 +290,68 @@
 - No OCR capability — users must provide text-based documents
 - Image compression may reduce quality for very large images
 - IndexedDB storage is browser-specific — no cross-device sync
+
+## Phase 3C Implementation Details
+
+### New Modules Created
+- **resultsRenderer.js** — Renders assessment results with score visualization, requirement breakdown, strengths/gaps/recommendations
+- Updated **app.js** — Added assessment submission flow, error handling, duplicate prevention, "Assess Another Job" functionality
+- Updated **i18n.js** — Comprehensive Bahasa Malaysia translation improvements for natural, conversational tone
+
+### Security Improvements
+- **PDF.js CVE-2024-4367 Mitigation** — Disabled `isEvalSupported` option in PDF parsing to prevent arbitrary code execution vulnerability
+- Maintained PDF.js v3.11.174 for compatibility while applying security hardening
+
+### Backend Language Corrections
+- Fixed malformed Bahasa Malaysia score explanation in `assessment.js`
+- Changed from: "Berdasarkan X keperluan(): Y jumlah mata pemberat, Z diperoleh."
+- Changed to: "Anda memperoleh Z daripada Y mata berdasarkan X syarat jawatan ini."
+- Enhanced Gemini system instruction to request natural Malaysian Bahasa Melayu rather than literal translations
+
+### UI/UX Enhancements
+- Added Results view to navigation (replaced History placeholder)
+- Implemented comprehensive results display with:
+  - Prominent suitability score with color-coded visual indicator (high/medium/low)
+  - Score progress bar
+  - Job information section (title, company, location, salary)
+  - Warning sections for unmet and unverified mandatory requirements
+  - Requirement-by-requirement breakdown with status badges and color coding
+  - Strengths, gaps, and recommendations sections
+  - Score explanation clarifying it's not a job offer prediction
+- Added "Assess Another Job" button that preserves resume while clearing job inputs
+- Implemented comprehensive error handling with user-friendly messages:
+  - Network errors
+  - Timeout errors
+  - Quota exceeded errors
+  - Server errors
+  - Invalid input errors
+
+### Bahasa Malaysia Translation Improvements
+All translations updated for natural, conversational Malaysian Bahasa Melayu:
+- "Check Your Job Suitability" → "Adakah Kerja IniSuitable untuk Anda?"
+- "Upload Image" → "Muat Naik Gambar"
+- "Paste Text" → "Salin & Tampal"
+- "Check Suitability" → "Semak Kesesuaian Kerja"
+- "Suitability Score" → "Skor Kesesuaian"
+- "Job Requirements" → "Syarat Jawatan"
+- "Mandatory" → "Syarat Wajib"
+- "Preferred" → "Tambahan"
+- "Meets" → "Memenuhi Syarat"
+- "Partial" → "Memenuhi Sebahagian"
+- "Not Met" → "Tidak Memenuhi Syarat"
+- "Unverified" → "Maklumat Tidak Mencukupi"
+- "Strengths" → "Kekuatan"
+- "Gaps" → "Kekurangan"
+- "Recommendations" → "Cadangan"
+- "Assessment Results" → "Hasil Penilaian"
+
+Privacy notice updated to: "Maklumat dalam resume dan iklan kerja anda akan dihantar kepada Google Gemini untuk dianalisis menggunakan AI."
+
+### Deployment
+- **Frontend URL:** https://7e48w84s.mule.page/
+- **Version:** V5 (updated with Phase 3C features)
+- **Files deployed:** 13 files (including libraries and new resultsRenderer.js)
+- **Total size:** ~2.1 MB (including PDF.js and Mammoth.js)
 
 ## Phase 3A Test Results
 

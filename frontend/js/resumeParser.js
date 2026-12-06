@@ -73,8 +73,11 @@ async function parsePDF(file) {
       try {
         const typedArray = new Uint8Array(this.result);
         
-        // Load PDF
-        const loadingTask = pdfjsLib.getDocument({ data: typedArray });
+        // Load PDF with security hardening (disable isEvalSupported to mitigate CVE-2024-4367)
+        const loadingTask = pdfjsLib.getDocument({ 
+          data: typedArray,
+          isEvalSupported: false
+        });
         const pdf = await loadingTask.promise;
         
         // Extract text from all pages

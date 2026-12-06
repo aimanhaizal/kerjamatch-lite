@@ -27,9 +27,9 @@
         <span class="nav-icon">🏠</span>
         <span data-i18n="nav.home">Home</span>
       </button>
-      <button class="nav-item" data-view="history">
-        <span class="nav-icon">📋</span>
-        <span data-i18n="nav.history">History</span>
+      <button class="nav-item" data-view="results">
+        <span class="nav-icon">📊</span>
+        <span data-i18n="nav.results">Results</span>
       </button>
       <button class="nav-item" data-view="resume">
         <span class="nav-icon">👤</span>
@@ -187,6 +187,23 @@
         <div id="resume-actions" class="resume-actions" style="display: none;">
           <button class="btn-secondary" id="replace-resume-btn" data-i18n="resume.replace">Replace Resume</button>
           <button class="btn-danger" id="delete-resume-btn" data-i18n="resume.delete">Delete Resume</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results View -->
+    <section id="view-results" class="view">
+      <div class="container">
+        <div class="view-header">
+          <h2 data-i18n="results.title">Assessment Results</h2>
+        </div>
+
+        <div id="results-content" class="results-container">
+          <!-- Results will be dynamically inserted here -->
+        </div>
+
+        <div class="results-actions">
+          <button id="assess-another-btn" class="btn-primary" data-i18n="results.assessAnother">Assess Another Job</button>
         </div>
       </div>
     </section>

@@ -5,10 +5,11 @@
 
 import { initI18n, setLanguage, getLanguage, t } from './i18n.js';
 import { initRouter, navigateTo } from './router.js';
-import { checkHealth, testConnectivity } from './api.js';
+import { checkHealth, testConnectivity, submitAssessment } from './api.js';
 import { parseResume, configurePDFWorker, areLibrariesLoaded } from './resumeParser.js';
 import { initDB, saveResume, loadResume, deleteResume, isStorageAvailable } from './storage.js';
 import { processJobImage, createImagePreview, revokeImagePreview, validateImageFile } from './imageProcessor.js';
+import { renderResults } from './resultsRenderer.js';
 
 // Application state
 const state = {
@@ -16,7 +17,8 @@ const state = {
   jobImage: null, // { data, mimeType, filename, originalSize, processedSize, width, height }
   jobText: '', // Plain text job description
   activeJobTab: 'image', // 'image' or 'text'
-  storageAvailable: false
+  storageAvailable: false,
+  isSubmitting: false // Prevent duplicate submissions
 };
 
 // Constants
@@ -130,6 +132,37 @@ function setupEventListeners() {
   const deleteResumeBtn = document.getElementById('delete-resume-btn');
   if (deleteResumeBtn) {
     deleteResumeBtn.addEventListener('click', handleDeleteResume);
+  }
+
+  // Assess another job button
+  const assessAnotherBtn = document.getElementById('assess-another-btn');
+  if (assessAnotherBtn) {
+    assessAnotherBtn.addEventListener('click', () => {
+      // Clear job inputs but keep resume
+      state.jobImage = null;
+      state.jobText = '';
+      
+      // Reset job image UI
+      const jobImageUploadArea = document.getElementById('job-image-upload-area');
+      const jobImagePreviewContainer = document.getElementById('job-image-preview-container');
+      const jobImageStatus = document.getElementById('job-image-status');
+      const jobImageFileInput = document.getElementById('job-image-file-input');
+      
+      if (jobImageUploadArea) jobImageUploadArea.style.display = 'block';
+      if (jobImagePreviewContainer) jobImagePreviewContainer.style.display = 'none';
+      if (jobImageStatus) jobImageStatus.style.display = 'none';
+      if (jobImageFileInput) jobImageFileInput.value = '';
+      
+      // Reset job text UI
+      const jobTextInput = document.getElementById('job-text-input');
+      const jobTextCount = document.getElementById('job-text-count');
+      if (jobTextInput) jobTextInput.value = '';
+      if (jobTextCount) jobTextCount.textContent = '0';
+      
+      // Navigate to home
+      navigateTo('home');
+      updateCheckButtonState();
+    });
   }
 
   // Router navigation callback
@@ -387,9 +420,81 @@ function handleJobTextInput(e) {
 /**
  * Handle check suitability button click
  */
-function handleCheckSuitability() {
-  // This is a placeholder - full implementation will come in Phase 3C
-  alert(t('home.check.comingSoon'));
+async function handleCheckSuitability() {
+  // Prevent duplicate submissions
+  if (state.isSubmitting) {
+    return;
+  }
+
+  // Validate inputs
+  if (!state.resume || !state.resume.text) {
+    alert(t('error.invalidInput'));
+    return;
+  }
+
+  const hasJobInput = state.activeJobTab === 'image' ? state.jobImage : state.jobText.trim();
+  if (!hasJobInput) {
+    alert(t('error.invalidInput'));
+    return;
+  }
+
+  // Set submitting state
+  state.isSubmitting = true;
+  const checkBtn = document.getElementById('check-suitability-btn');
+  const originalText = checkBtn.querySelector('[data-i18n]').textContent;
+  checkBtn.querySelector('[data-i18n]').textContent = t('home.check.submitting');
+  checkBtn.disabled = true;
+
+  try {
+    // Prepare assessment payload
+    const payload = {
+      resumeText: state.resume.text,
+      language: getLanguage()
+    };
+
+    if (state.activeJobTab === 'image' && state.jobImage) {
+      payload.jobImage = {
+        mimeType: state.jobImage.mimeType,
+        data: state.jobImage.data
+      };
+    } else if (state.activeJobTab === 'text' && state.jobText.trim()) {
+      payload.jobText = state.jobText.trim();
+    }
+
+    // Submit assessment
+    const result = await submitAssessment(payload);
+
+    // Render results
+    renderResults(result);
+
+    // Navigate to results view
+    navigateTo('results');
+
+  } catch (error) {
+    console.error('Assessment submission failed:', error);
+    
+    // Show error message
+    let errorMessage = t('error.unknown');
+    
+    if (error.status === 400) {
+      errorMessage = t('error.invalidInput');
+    } else if (error.status === 429) {
+      errorMessage = t('error.quota');
+    } else if (error.status >= 500) {
+      errorMessage = t('error.server');
+    } else if (error.message.includes('timeout') || error.message.includes('Timeout')) {
+      errorMessage = t('error.timeout');
+    } else if (error.message.includes('network') || error.message.includes('Network')) {
+      errorMessage = t('error.network');
+    }
+    
+    alert(errorMessage);
+  } finally {
+    // Reset submitting state
+    state.isSubmitting = false;
+    checkBtn.querySelector('[data-i18n]').textContent = originalText;
+    updateCheckButtonState();
+  }
 }
 
 /**

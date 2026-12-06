@@ -36,9 +36,9 @@ const EXPLANATIONS = {
       `Based on ${count} requirement(s): ${total} total weighted points, ${earned} earned.`,
   },
   bm: {
-    noRequirements: 'Tiada keperluan yang dapat dinilai dikenal pasti. Skor kesesuaian tidak dapat dikira.',
+    noRequirements: 'Tiada syarat jawatan yang dapat dikenal pasti. Skor kesesuaian tidak dapat dikira.',
     withRequirements: (count, total, earned) =>
-      `Berdasarkan ${count} keperluan(): ${total} jumlah mata pemberat, ${earned} diperoleh.`,
+      `Anda memperoleh ${earned} daripada ${total} mata berdasarkan ${count} syarat jawatan ini.`,
   },
 };
 

@@ -93,9 +93,11 @@ export async function callGemini({ apiKey, model, resumeText, jobText, jobImage,
  * Build system instruction with trusted assessment rules.
  */
 function buildSystemInstruction(language) {
-  const langText = language === 'bm' ? 'Bahasa Malaysia' : 'English';
+  const langText = language === 'bm' 
+    ? 'Bahasa Malaysia yang natural dan mudah difahami, seperti bahasa yang digunakan dalam aplikasi harian untuk pengguna Malaysia. Elakkan terjemahan literal dari Bahasa Inggeris.' 
+    : 'English';
 
-  return `You are a job suitability assessment assistant. Respond in ${langText}.
+  return `You are a job suitability assessment assistant. Respond in ${langText}
 
 Your task is to analyze candidate resumes against job requirements and provide structured assessments.
 
