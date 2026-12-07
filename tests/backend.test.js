@@ -277,7 +277,7 @@ describe('Bahasa Malaysia score explanation', () => {
       recommendations: [],
     };
     const result = calculateSuitability(data, 'bm');
-    assert.ok(result.score_explanation.includes('Tiada keperluan'));
+    assert.ok(result.score_explanation.includes('Tiada syarat jawatan'));
   });
 
   it('returns English explanation when language is en', () => {

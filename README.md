@@ -86,6 +86,8 @@ graph TB
 
 **Phase 3C — Live Assessment, Results and BM Language Improvements** (completed)
 
+**Phase 3C.1 — Bug Fixes, BM Language Refinement and Privacy Notice** (completed)
+
 - [x] GitHub repository created
 - [x] Directory structure established
 - [x] Project documentation written

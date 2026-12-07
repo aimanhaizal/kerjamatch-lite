@@ -128,6 +128,16 @@
 - [x] Deployed updated frontend to MuleRun Pages (V5)
 - [x] Verified end-to-end assessment flow works correctly
 
+### Phase 3C.1 — Bug Fixes, BM Language Refinement and Privacy Notice
+- [x] Fixed critical image assessment bug (data URL prefix not stripped)
+- [x] Enhanced error handling to display backend validation errors
+- [x] Refined Bahasa Malaysia terminology (calon, jawatan, kelayakan, kemahiran, etc.)
+- [x] Updated Gemini system instructions for natural Malaysian BM output
+- [x] Updated privacy notice wording (EN and BM)
+- [x] Verified image assessment works correctly with live backend
+- [x] Verified text-based assessment still works correctly
+- [x] All 45 backend tests passing
+
 ## Pending Phases
 
 ### Phase 2B — Backend Hardening (MANDATORY before public launch)

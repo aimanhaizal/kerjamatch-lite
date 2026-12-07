@@ -477,7 +477,8 @@ async function handleCheckSuitability() {
     let errorMessage = t('error.unknown');
     
     if (error.status === 400) {
-      errorMessage = t('error.invalidInput');
+      // Show backend validation error if available
+      errorMessage = error.message || t('error.invalidInput');
     } else if (error.status === 429) {
       errorMessage = t('error.quota');
     } else if (error.status >= 500) {

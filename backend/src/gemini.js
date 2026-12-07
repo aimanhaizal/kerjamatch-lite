@@ -94,7 +94,20 @@ export async function callGemini({ apiKey, model, resumeText, jobText, jobImage,
  */
 function buildSystemInstruction(language) {
   const langText = language === 'bm' 
-    ? 'Bahasa Malaysia yang natural dan mudah difahami, seperti bahasa yang digunakan dalam aplikasi harian untuk pengguna Malaysia. Elakkan terjemahan literal dari Bahasa Inggeris.' 
+    ? `Bahasa Malaysia yang natural dan mudah difahami, seperti bahasa yang digunakan dalam aplikasi harian untuk pengguna Malaysia. 
+
+PENTING: Gunakan istilah Bahasa Malaysia yang betul, BUKAN Bahasa Indonesia:
+- Gunakan "calon" BUKAN "kandidat"
+- Gunakan "jawatan" BUKAN "posisi" 
+- Gunakan "kelayakan" BUKAN "kualifikasi"
+- Gunakan "kemahiran" BUKAN "kompetensi"
+- Gunakan "kesesuaian" BUKAN "relevansi"
+- Gunakan "pengalaman kerja" BUKAN "pengalaman profesional"
+- Gunakan "penilaian" BUKAN "evaluasi"
+- Gunakan "cadangan" BUKAN "rekomendasi"
+- Gunakan "maklumat tidak mencukupi" BUKAN "tidak terverifikasi"
+
+Elakkan terjemahan literal dari Bahasa Inggeris. Gunakan bahasa yang profesional tetapi mesra dan mudah difahami oleh pencari kerja Malaysia.` 
     : 'English';
 
   return `You are a job suitability assessment assistant. Respond in ${langText}

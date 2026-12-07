@@ -27,8 +27,8 @@ const translations = {
     'home.check.submitting': 'Analyzing...',
 
     // Privacy notice
-    'privacy.title': 'Privacy Notice',
-    'privacy.processing': 'Your resume and job information will be sent to Google Gemini for AI analysis. For testing, please use fictional or anonymized information.',
+    'privacy.title': 'Your Privacy',
+    'privacy.processing': 'Your resume and job information will be sent to Google Gemini for AI analysis.',
 
     // Resume view
     'resume.title': 'My Resume',
@@ -113,8 +113,8 @@ const translations = {
     'home.check.submitting': 'Menganalisis...',
 
     // Privacy notice
-    'privacy.title': 'Notis Privasi',
-    'privacy.processing': 'Maklumat dalam resume dan iklan kerja anda akan dihantar kepada Google Gemini untuk dianalisis menggunakan AI. Untuk ujian, sila gunakan maklumat fiksyen atau tanpa nama.',
+    'privacy.title': 'Privasi Anda',
+    'privacy.processing': 'Maklumat dalam resume dan iklan kerja anda akan dihantar kepada Google Gemini untuk dianalisis menggunakan AI.',
 
     // Resume view
     'resume.title': 'Resume Saya',

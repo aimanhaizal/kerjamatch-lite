@@ -35,7 +35,7 @@ export async function processJobImage(file) {
         img.onload = async () => {
           try {
             // Check if resizing is needed
-            let processedData = imageData;
+            let processedData;
             let processedType = file.type;
             
             if (img.width > MAX_DIMENSION || img.height > MAX_DIMENSION) {
@@ -43,6 +43,9 @@ export async function processJobImage(file) {
               const resizedBlob = await resizeImage(img, MAX_DIMENSION);
               processedData = await blobToBase64(resizedBlob);
               processedType = resizedBlob.type;
+            } else {
+              // No resizing needed - strip data URL prefix to get pure base64
+              processedData = imageData.split(',')[1];
             }
 
             // Validate decoded size
