@@ -138,6 +138,28 @@
 - [x] Verified text-based assessment still works correctly
 - [x] All 45 backend tests passing
 
+### Phase 3D — Persistent Assessment History and Ranking
+- [x] Upgraded IndexedDB schema to version 2 with assessment storage
+- [x] Implemented assessment CRUD operations (save, load, delete, clear)
+- [x] Added automatic assessment saving after successful submission
+- [x] Implemented resume version tracking for assessments
+- [x] Built history view with assessment cards
+- [x] Added sorting functionality (highest score, lowest score, most recent, oldest)
+- [x] Implemented null score handling (displayed after scored assessments)
+- [x] Added mandatory requirement warning badges
+- [x] Implemented old resume version warnings
+- [x] Added view assessment functionality (no API call)
+- [x] Implemented individual assessment deletion with confirmation
+- [x] Added clear all history functionality with confirmation
+- [x] Updated translations for history view (EN and BM)
+- [x] Fixed "Preview extracted text" to "Preview Resume Content" / "Lihat Kandungan Resume"
+- [x] Added comprehensive error messages for history operations
+- [x] Implemented responsive CSS for history view (mobile and desktop)
+- [x] Added History navigation button
+- [x] Verified assessments persist across page refreshes
+- [x] Verified resume remains after clearing history
+- [x] Deployed updated frontend to MuleRun Pages (V7)
+
 ## Pending Phases
 
 ### Phase 2B — Backend Hardening (MANDATORY before public launch)
@@ -146,13 +168,6 @@
 - [ ] Verify Gemini free-tier token limits and rate limits
 - [ ] Verify Cloudflare Worker request size limits for image uploads
 - [x] Run `npm audit fix` to remediate development dependency vulnerabilities (does not affect production Worker runtime)
-
-### Phase 3D — Assessment History and Management (next)
-- [ ] Implement persistent assessment history storage in IndexedDB
-- [ ] Build assessment history cards with sorting (by date, score)
-- [ ] Add assessment detail view
-- [ ] Implement assessment deletion
-- [ ] Add export functionality for assessment results
 
 ### Phase 4 — Integration and Testing
 - [ ] End-to-end testing with fictional resumes and job ads

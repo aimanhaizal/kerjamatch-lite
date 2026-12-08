@@ -7,7 +7,7 @@ import { initI18n, setLanguage, getLanguage, t } from './i18n.js';
 import { initRouter, navigateTo } from './router.js';
 import { checkHealth, testConnectivity, submitAssessment } from './api.js';
 import { parseResume, configurePDFWorker, areLibrariesLoaded } from './resumeParser.js';
-import { initDB, saveResume, loadResume, deleteResume, isStorageAvailable } from './storage.js';
+import { initDB, saveResume, loadResume, deleteResume, isStorageAvailable, saveAssessment, loadAssessments, loadAssessment, deleteAssessment, clearAssessments } from './storage.js';
 import { processJobImage, createImagePreview, revokeImagePreview, validateImageFile } from './imageProcessor.js';
 import { renderResults } from './resultsRenderer.js';
 
@@ -165,11 +165,27 @@ function setupEventListeners() {
     });
   }
 
+  // History sort dropdown
+  const historySort = document.getElementById('history-sort');
+  if (historySort) {
+    historySort.addEventListener('change', () => {
+      loadHistoryView();
+    });
+  }
+
+  // Clear history button
+  const clearHistoryBtn = document.getElementById('clear-history-btn');
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener('click', handleClearHistory);
+  }
+
   // Router navigation callback
   import('./router.js').then(router => {
     router.onNavigate((viewName) => {
       if (viewName === 'resume') {
         updateResumeView();
+      } else if (viewName === 'history') {
+        loadHistoryView();
       }
     });
   });
@@ -235,6 +251,9 @@ async function handleResumeUpload(e) {
 
     // Parse the resume
     const result = await parseResume(file);
+    
+    // Add version identifier for tracking
+    result.version = `v_${Date.now()}`;
     
     // Save to state
     state.resume = result;
@@ -464,6 +483,23 @@ async function handleCheckSuitability() {
     // Submit assessment
     const result = await submitAssessment(payload);
 
+    // Save assessment to history
+    if (state.storageAvailable) {
+      try {
+        const assessmentData = {
+          ...result,
+          language: getLanguage(),
+          job_input_type: state.activeJobTab === 'image' ? 'image' : 'text',
+          resume_version: state.resume.version
+        };
+        await saveAssessment(assessmentData, state.resume.id || 'active');
+        console.log('Assessment saved to history');
+      } catch (saveError) {
+        console.error('Failed to save assessment to history:', saveError);
+        // Don't fail the assessment if saving to history fails
+      }
+    }
+
     // Render results
     renderResults(result);
 
@@ -593,6 +629,15 @@ function updateCheckButtonState() {
 }
 
 /**
+ * Get score class based on score value
+ */
+function getScoreClass(score) {
+  if (score >= 70) return 'score-high';
+  if (score >= 40) return 'score-medium';
+  return 'score-low';
+}
+
+/**
  * Show status message
  */
 function showStatus(element, type, message) {
@@ -628,6 +673,228 @@ async function runConnectivityTest() {
     }
   } catch (error) {
     console.error('✗ Backend connectivity test failed:', error);
+  }
+}
+
+/**
+ * Load and display history view
+ */
+async function loadHistoryView() {
+  if (!state.storageAvailable) {
+    console.warn('Storage not available, cannot load history');
+    return;
+  }
+
+  try {
+    const assessments = await loadAssessments();
+    const historyList = document.getElementById('history-list');
+    const emptyState = document.getElementById('history-empty-state');
+    const sortControls = document.getElementById('history-sort-controls');
+
+    if (!historyList || !emptyState) return;
+
+    if (assessments.length === 0) {
+      // Show empty state
+      emptyState.style.display = 'block';
+      historyList.innerHTML = '';
+      if (sortControls) sortControls.style.display = 'none';
+    } else {
+      // Show assessments
+      emptyState.style.display = 'none';
+      if (sortControls) sortControls.style.display = 'flex';
+      
+      // Get current sort option
+      const sortSelect = document.getElementById('history-sort');
+      const sortBy = sortSelect ? sortSelect.value : 'score-desc';
+      
+      // Sort assessments
+      const sorted = sortAssessments(assessments, sortBy);
+      
+      // Render history cards
+      historyList.innerHTML = '';
+      sorted.forEach(assessment => {
+        const card = renderHistoryCard(assessment);
+        historyList.appendChild(card);
+      });
+    }
+  } catch (error) {
+    console.error('Failed to load history:', error);
+  }
+}
+
+/**
+ * Sort assessments based on criteria
+ */
+function sortAssessments(assessments, sortBy) {
+  const sorted = [...assessments];
+  
+  switch (sortBy) {
+    case 'score-desc':
+      // Highest score first, null scores at the end
+      sorted.sort((a, b) => {
+        if (a.suitability_score === null && b.suitability_score === null) return 0;
+        if (a.suitability_score === null) return 1;
+        if (b.suitability_score === null) return -1;
+        return b.suitability_score - a.suitability_score;
+      });
+      break;
+    case 'score-asc':
+      // Lowest score first, null scores at the end
+      sorted.sort((a, b) => {
+        if (a.suitability_score === null && b.suitability_score === null) return 0;
+        if (a.suitability_score === null) return 1;
+        if (b.suitability_score === null) return -1;
+        return a.suitability_score - b.suitability_score;
+      });
+      break;
+    case 'date-desc':
+      // Most recent first
+      sorted.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      break;
+    case 'date-asc':
+      // Oldest first
+      sorted.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      break;
+  }
+  
+  return sorted;
+}
+
+/**
+ * Render a history card for an assessment
+ */
+function renderHistoryCard(assessment) {
+  const card = document.createElement('div');
+  card.className = 'history-card';
+  card.dataset.assessmentId = assessment.id;
+
+  const scoreDisplay = assessment.suitability_score !== null 
+    ? `${assessment.suitability_score}%` 
+    : t('history.noScore');
+  
+  const scoreClass = assessment.suitability_score !== null
+    ? getScoreClass(assessment.suitability_score)
+    : 'score-null';
+
+  const date = new Date(assessment.timestamp);
+  const dateStr = date.toLocaleDateString(undefined, { 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric' 
+  });
+  const timeStr = date.toLocaleTimeString(undefined, { 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+
+  // Check if this assessment used a different resume version
+  const isOldResume = state.resume && assessment.resume_version !== state.resume.version;
+  const oldResumeWarning = isOldResume 
+    ? `<div class="history-warning">${t('history.oldResumeWarning')}</div>` 
+    : '';
+
+  // Check for mandatory warnings
+  const hasWarnings = (assessment.unmet_mandatory && assessment.unmet_mandatory.length > 0) ||
+                      (assessment.unverified_mandatory && assessment.unverified_mandatory.length > 0);
+  const warningBadge = hasWarnings 
+    ? `<span class="warning-badge" title="${t('history.hasWarnings')}">⚠️</span>` 
+    : '';
+
+  card.innerHTML = `
+    <div class="history-card-header">
+      <div class="history-card-title">
+        <h3>${assessment.job_title || t('history.unknownJob')}</h3>
+        ${warningBadge}
+      </div>
+      <div class="history-card-score ${scoreClass}">${scoreDisplay}</div>
+    </div>
+    <div class="history-card-details">
+      ${assessment.company_name ? `<div class="history-detail"><span class="detail-label">${t('history.company')}:</span> ${assessment.company_name}</div>` : ''}
+      ${assessment.location ? `<div class="history-detail"><span class="detail-label">${t('history.location')}:</span> ${assessment.location}</div>` : ''}
+      ${assessment.salary ? `<div class="history-detail"><span class="detail-label">${t('history.salary')}:</span> ${assessment.salary}</div>` : ''}
+      <div class="history-detail"><span class="detail-label">${t('history.date')}:</span> ${dateStr} ${timeStr}</div>
+    </div>
+    ${oldResumeWarning}
+    <div class="history-card-actions">
+      <button class="btn-view" data-action="view" data-id="${assessment.id}">${t('history.viewResults')}</button>
+      <button class="btn-delete" data-action="delete" data-id="${assessment.id}">${t('history.delete')}</button>
+    </div>
+  `;
+
+  // Add event listeners
+  card.querySelector('[data-action="view"]').addEventListener('click', (e) => {
+    handleViewAssessment(e.target.dataset.id);
+  });
+  
+  card.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
+    handleDeleteAssessment(e.target.dataset.id);
+  });
+
+  return card;
+}
+
+/**
+ * Handle viewing a saved assessment
+ */
+async function handleViewAssessment(assessmentId) {
+  try {
+    const assessment = await loadAssessment(assessmentId);
+    if (!assessment) {
+      alert(t('error.assessmentNotFound'));
+      return;
+    }
+
+    // Render the assessment results
+    renderResults(assessment);
+    
+    // Store current assessment ID for back navigation
+    state.currentViewedAssessmentId = assessmentId;
+    
+    // Navigate to results view
+    navigateTo('results');
+  } catch (error) {
+    console.error('Failed to load assessment:', error);
+    alert(t('error.loadAssessmentFailed'));
+  }
+}
+
+/**
+ * Handle deleting an assessment
+ */
+async function handleDeleteAssessment(assessmentId) {
+  if (!confirm(t('history.confirmDelete'))) {
+    return;
+  }
+
+  try {
+    await deleteAssessment(assessmentId);
+    console.log('Assessment deleted');
+    
+    // Reload history view
+    await loadHistoryView();
+  } catch (error) {
+    console.error('Failed to delete assessment:', error);
+    alert(t('error.deleteAssessmentFailed'));
+  }
+}
+
+/**
+ * Handle clearing all history
+ */
+async function handleClearHistory() {
+  if (!confirm(t('history.confirmClearAll'))) {
+    return;
+  }
+
+  try {
+    await clearAssessments();
+    console.log('All assessments cleared');
+    
+    // Reload history view
+    await loadHistoryView();
+  } catch (error) {
+    console.error('Failed to clear history:', error);
+    alert(t('error.clearHistoryFailed'));
   }
 }
 

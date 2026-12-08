@@ -7,6 +7,7 @@ const translations = {
   en: {
     // Navigation
     'nav.home': 'Home',
+    'nav.history': 'History',
     'nav.results': 'Results',
     'nav.resume': 'My Resume',
     'language.label': 'BM',
@@ -36,8 +37,8 @@ const translations = {
     'resume.empty.description': 'Upload your resume on the Home page to save it for multiple job assessments.',
     'resume.replace': 'Replace Resume',
     'resume.delete': 'Delete Resume',
-    'resume.preview': 'Preview extracted text',
-    'resume.viewText': 'View extracted text',
+    'resume.preview': 'Preview Resume Content',
+    'resume.viewText': 'View Resume Content',
     'resume.filename': 'Filename:',
     'resume.type': 'Type:',
     'resume.uploaded': 'Uploaded:',
@@ -78,6 +79,29 @@ const translations = {
     'results.noScore': 'Unable to calculate score',
     'results.noScoreExplanation': 'No assessable requirements were identified.',
 
+    // History view
+    'history.title': 'Assessment History',
+    'history.empty.title': 'No Assessments Yet',
+    'history.empty.description': 'Your assessed job opportunities will appear here.',
+    'history.sort': 'Sort by:',
+    'history.sort.scoreDesc': 'Highest Score',
+    'history.sort.scoreAsc': 'Lowest Score',
+    'history.sort.dateDesc': 'Most Recent',
+    'history.sort.dateAsc': 'Oldest',
+    'history.clearAll': 'Clear All',
+    'history.company': 'Company',
+    'history.location': 'Location',
+    'history.salary': 'Salary',
+    'history.date': 'Date',
+    'history.viewResults': 'View Results',
+    'history.delete': 'Delete',
+    'history.noScore': 'No Score',
+    'history.unknownJob': 'Unknown Job',
+    'history.hasWarnings': 'Has warnings',
+    'history.oldResumeWarning': '⚠️ This assessment was performed using a previous version of your resume.',
+    'history.confirmDelete': 'Are you sure you want to delete this assessment?',
+    'history.confirmClearAll': 'Are you sure you want to delete all assessment history? This cannot be undone.',
+
     // Error messages
     'error.network': 'Network error. Please check your connection and try again.',
     'error.timeout': 'Request timed out. Please try again.',
@@ -85,6 +109,10 @@ const translations = {
     'error.server': 'Server error. Please try again later.',
     'error.unknown': 'An unexpected error occurred. Please try again.',
     'error.invalidInput': 'Invalid input. Please check your data and try again.',
+    'error.assessmentNotFound': 'Assessment not found. It may have been deleted.',
+    'error.loadAssessmentFailed': 'Failed to load assessment. Please try again.',
+    'error.deleteAssessmentFailed': 'Failed to delete assessment. Please try again.',
+    'error.clearHistoryFailed': 'Failed to clear history. Please try again.',
 
     // Footer
     'footer.text': 'KerjaMatch Lite'
@@ -93,6 +121,7 @@ const translations = {
   bm: {
     // Navigation
     'nav.home': 'Utama',
+    'nav.history': 'Rekod',
     'nav.results': 'Hasil',
     'nav.resume': 'Resume Saya',
     'language.label': 'EN',
@@ -122,8 +151,8 @@ const translations = {
     'resume.empty.description': 'Muat naik resume anda di halaman Utama untuk menyimpannya bagi beberapa penilaian kerja.',
     'resume.replace': 'Ganti Resume',
     'resume.delete': 'Padam Resume',
-    'resume.preview': 'Pratonton teks yang diekstrak',
-    'resume.viewText': 'Lihat teks yang diekstrak',
+    'resume.preview': 'Lihat Kandungan Resume',
+    'resume.viewText': 'Lihat Kandungan Resume',
     'resume.filename': 'Nama fail:',
     'resume.type': 'Jenis:',
     'resume.uploaded': 'Dimuat naik:',
@@ -164,6 +193,29 @@ const translations = {
     'results.noScore': 'Tidak dapat mengira skor',
     'results.noScoreExplanation': 'Tiada syarat yang dapat dinilai dikenal pasti.',
 
+    // History view
+    'history.title': 'Rekod Penilaian',
+    'history.empty.title': 'Tiada Penilaian Tersimpan',
+    'history.empty.description': 'Penilaian kerja anda akan dipaparkan di sini.',
+    'history.sort': 'Susun mengikut:',
+    'history.sort.scoreDesc': 'Skor Tertinggi',
+    'history.sort.scoreAsc': 'Skor Terendah',
+    'history.sort.dateDesc': 'Terbaharu',
+    'history.sort.dateAsc': 'Paling Lama',
+    'history.clearAll': 'Padam Semua',
+    'history.company': 'Syarikat',
+    'history.location': 'Lokasi',
+    'history.salary': 'Gaji',
+    'history.date': 'Tarikh',
+    'history.viewResults': 'Lihat Hasil',
+    'history.delete': 'Padam',
+    'history.noScore': 'Tiada Skor',
+    'history.unknownJob': 'Jawatan Tidak Diketahui',
+    'history.hasWarnings': 'Terdapat amaran',
+    'history.oldResumeWarning': '⚠️ Penilaian ini dilakukan menggunakan versi resume yang lama.',
+    'history.confirmDelete': 'Adakah anda pasti mahu memadam penilaian ini?',
+    'history.confirmClearAll': 'Adakah anda pasti mahu memadam semua rekod penilaian? Tindakan ini tidak boleh dibatalkan.',
+
     // Error messages
     'error.network': 'Ralat rangkaian. Sila semak sambungan anda dan cuba lagi.',
     'error.timeout': 'Permintaan tamat masa. Sila cuba lagi.',
@@ -171,6 +223,10 @@ const translations = {
     'error.server': 'Ralat pelayan. Sila cuba lagi nanti.',
     'error.unknown': 'Ralat tidak dijangka berlaku. Sila cuba lagi.',
     'error.invalidInput': 'Input tidak sah. Sila semak data anda dan cuba lagi.',
+    'error.assessmentNotFound': 'Penilaian tidak dijumpai. Ia mungkin telah dipadam.',
+    'error.loadAssessmentFailed': 'Gagal memuatkan penilaian. Sila cuba lagi.',
+    'error.deleteAssessmentFailed': 'Gagal memadam penilaian. Sila cuba lagi.',
+    'error.clearHistoryFailed': 'Gagal memadam rekod. Sila cuba lagi.',
 
     // Footer
     'footer.text': 'KerjaMatch Lite'

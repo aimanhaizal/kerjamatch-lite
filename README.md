@@ -88,6 +88,8 @@ graph TB
 
 **Phase 3C.1 — Bug Fixes, BM Language Refinement and Privacy Notice** (completed)
 
+**Phase 3D — Persistent Assessment History and Ranking** (completed)
+
 - [x] GitHub repository created
 - [x] Directory structure established
 - [x] Project documentation written
@@ -112,6 +114,11 @@ graph TB
 - [x] Requirement-by-requirement breakdown with status indicators
 - [x] Strengths, gaps, and recommendations display
 - [x] "Assess Another Job" functionality
+- [x] Persistent assessment history with IndexedDB
+- [x] Assessment history sorting (by score and date)
+- [x] Individual assessment deletion
+- [x] Clear all history functionality
+- [x] Old resume version warnings
 - [x] Deployed to MuleRun Pages: https://7e48w84s.mule.page/
 
 ## Dependencies
