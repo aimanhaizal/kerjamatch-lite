@@ -160,6 +160,72 @@
 - [x] Verified resume remains after clearing history
 - [x] Deployed updated frontend to MuleRun Pages (V7)
 
+
+## Post-Phase 3D Acceptance Testing — 9 December 2026
+
+### Manual Browser Verification
+
+The deployed V7 frontend was independently tested by the project owner using Google Chrome.
+
+Results:
+
+- [x] Homepage loads without visible errors.
+- [x] English/Bahasa Malaysia language switching works.
+- [x] PDF resume upload works.
+- [x] Resume text extraction works.
+- [x] Resume preview works.
+- [x] Resume replacement works.
+- [x] Resume deletion works.
+- [x] Text-based job assessment works.
+- [x] Assessment results display correctly.
+- [x] Assessment history displays saved assessments.
+- [x] Multiple assessments can be stored.
+- [x] Sorting by score and date works.
+- [x] Saved assessments can be opened.
+- [x] Assessment history persists after closing and reopening Chrome.
+- [x] No Server Error observed during this test session.
+- [x] No unresolved translation keys observed.
+
+### Confirmed Minor Defect
+
+**Resume upload timestamp displays Invalid Date immediately after upload.**
+
+Source-code investigation identified the following cause:
+
+- `resumeParser.js` returns `extractedAt` but does not return `timestamp`.
+- `app.js` assigns the parser result directly to `state.resume`.
+- The My Resume view reads `state.resume.timestamp`.
+- `storage.js` independently assigns a timestamp when saving the resume to IndexedDB.
+- After reloading the application, the restored database record contains a valid timestamp.
+
+This explains why the date appears correctly after reopening the application.
+
+**Status:** Confirmed, not yet fixed.
+
+**Suggested correction:** Ensure the resume object assigned to application state contains a valid timestamp before rendering the My Resume view.
+
+### Intermittent Issues Under Observation
+
+- Occasional generic Server Error during Gemini assessments was reported in earlier testing but was not reproduced during the 9 December acceptance test.
+- Previous reports of missing history translations and empty assessment history were not reproduced during the latest Chrome testing.
+
+These issues should not be treated as confirmed current defects without further reproduction.
+
+### Acceptance Decision
+
+Phase 3D — Persistent Assessment History and Ranking is accepted based on the latest manual browser testing.
+
+Assessment persistence, retrieval, sorting and deletion were observed working as expected.
+
+No further investigation or redevelopment of Phase 3D is currently required.
+
+### Next Action
+
+- [ ] Fix the resume upload timestamp defect.
+- [ ] Continue monitoring intermittent Gemini Server Error reports.
+- [ ] Continue Phase 4 integration and acceptance testing.
+
+
 ## Pending Phases
 
 ### Phase 2B — Backend Hardening (MANDATORY before public launch)
