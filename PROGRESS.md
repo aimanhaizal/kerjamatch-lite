@@ -200,9 +200,9 @@ Source-code investigation identified the following cause:
 
 This explains why the date appears correctly after reopening the application.
 
-**Status:** Confirmed, not yet fixed.
+**Status:** Fixed (9 December 2026).
 
-**Suggested correction:** Ensure the resume object assigned to application state contains a valid timestamp before rendering the My Resume view.
+**Resolution:** Added `result.timestamp = result.extractedAt` in `app.js` after parsing, before assigning to state. This reuses the existing timestamp rather than generating a new one.
 
 ### Intermittent Issues Under Observation
 
@@ -221,7 +221,7 @@ No further investigation or redevelopment of Phase 3D is currently required.
 
 ### Next Action
 
-- [ ] Fix the resume upload timestamp defect.
+- [x] Fix the resume upload timestamp defect.
 - [ ] Continue monitoring intermittent Gemini Server Error reports.
 - [ ] Continue Phase 4 integration and acceptance testing.
 

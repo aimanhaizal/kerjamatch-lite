@@ -252,6 +252,9 @@ async function handleResumeUpload(e) {
     // Parse the resume
     const result = await parseResume(file);
     
+    // Use extractedAt as timestamp for immediate display
+    result.timestamp = result.extractedAt;
+    
     // Add version identifier for tracking
     result.version = `v_${Date.now()}`;
     
