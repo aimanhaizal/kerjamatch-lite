@@ -225,6 +225,26 @@ No further investigation or redevelopment of Phase 3D is currently required.
 - [ ] Continue monitoring intermittent Gemini Server Error reports.
 - [ ] Continue Phase 4 integration and acceptance testing.
 
+### Phase 4B — Mobile Responsiveness Improvements
+- [x] Removed sticky positioning from branding header (scrolls away naturally)
+- [x] Made navigation bar sticky at top: 0 with box-shadow
+- [x] Reduced navigation bar padding and spacing for compact layout
+- [x] Reduced nav item font-size from 0.875rem to 0.75rem
+- [x] Reduced nav icon size from 1.5rem to 1.25rem
+- [x] Fixed long filename overflow in My Resume view (text-overflow: ellipsis, word-break)
+- [x] Fixed resume action buttons overflow (flex-wrap, stacks on mobile)
+- [x] Added min-width: 0 to preview header and filename for proper truncation
+- [x] Added word-break: break-word to requirement descriptions, evidence, explanations
+- [x] Added word-break: break-word to list items (strengths, gaps, recommendations)
+- [x] Added word-break: break-word to warning list items
+- [x] Added word-break: break-word to history card titles
+- [x] Reduced mobile card padding and results section padding
+- [x] Reduced mobile header padding and title size
+- [x] Reduced mobile language button padding
+- [x] All 45 backend tests passing
+- [x] Desktop layout preserved
+- [x] Deployed to MuleRun Pages (V10)
+
 
 ## Pending Phases
 
