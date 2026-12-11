@@ -709,3 +709,143 @@ describe('Response validation', () => {
     assert.equal(result.valid, false);
   });
 });
+
+describe('Rate limiting', () => {
+  function makeMockRateLimiter(shouldSucceed = true) {
+    return {
+      limit: async ({ key }) => ({ success: shouldSucceed }),
+    };
+  }
+
+  it('allows requests below the rate limit', async () => {
+    setMockFetch(async () => new Response(JSON.stringify(geminiResponse(sampleAssessment)), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Test resume',
+      jobText: 'Test job',
+    });
+
+    const env = makeEnv({
+      RATE_LIMITER: makeMockRateLimiter(true),
+    });
+
+    const res = await worker.fetch(req, env);
+    assert.equal(res.status, 200);
+  });
+
+  it('returns 429 when rate limit is exceeded', async () => {
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Test resume',
+      jobText: 'Test job',
+    });
+
+    const env = makeEnv({
+      RATE_LIMITER: makeMockRateLimiter(false),
+    });
+
+    const res = await worker.fetch(req, env);
+    assert.equal(res.status, 429);
+    const data = await res.json();
+    assert.equal(data.error, 'Rate limit exceeded. Please try again later.');
+  });
+
+  it('includes Retry-After header in 429 response', async () => {
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Test resume',
+      jobText: 'Test job',
+    });
+
+    const env = makeEnv({
+      RATE_LIMITER: makeMockRateLimiter(false),
+    });
+
+    const res = await worker.fetch(req, env);
+    assert.equal(res.status, 429);
+    assert.equal(res.headers.get('Retry-After'), '60');
+  });
+
+  it('does not rate limit GET /health endpoint', async () => {
+    const req = makeRequest('GET', '/health');
+
+    const env = makeEnv({
+      RATE_LIMITER: makeMockRateLimiter(false), // Would reject if checked
+    });
+
+    const res = await worker.fetch(req, env);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.deepEqual(data, { status: 'ok' });
+  });
+
+  it('works without rate limiter configured', async () => {
+    setMockFetch(async () => new Response(JSON.stringify(geminiResponse(sampleAssessment)), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Test resume',
+      jobText: 'Test job',
+    });
+
+    const env = makeEnv(); // No RATE_LIMITER
+
+    const res = await worker.fetch(req, env);
+    assert.equal(res.status, 200);
+  });
+
+  it('uses CF-Connecting-IP header for rate limit key', async () => {
+    let capturedKey = null;
+    const mockRateLimiter = {
+      limit: async ({ key }) => {
+        capturedKey = key;
+        return { success: true };
+      },
+    };
+
+    setMockFetch(async () => new Response(JSON.stringify(geminiResponse(sampleAssessment)), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Test resume',
+      jobText: 'Test job',
+    }, { 'CF-Connecting-IP': '192.168.1.1' });
+
+    const env = makeEnv({
+      RATE_LIMITER: mockRateLimiter,
+    });
+
+    await worker.fetch(req, env);
+    assert.equal(capturedKey, '192.168.1.1');
+  });
+
+  it('rejects invalid requests before invoking Gemini when rate limited', async () => {
+    let geminiCalled = false;
+    setMockFetch(async () => {
+      geminiCalled = true;
+      return new Response(JSON.stringify(geminiResponse(sampleAssessment)), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    // Invalid request (missing required fields)
+    const req = makeRequest('POST', '/api/assess', {
+      resumeText: 'Test resume',
+      // Missing jobText or jobImage
+    });
+
+    const env = makeEnv({
+      RATE_LIMITER: makeMockRateLimiter(false),
+    });
+
+    const res = await worker.fetch(req, env);
+    assert.equal(res.status, 429); // Rate limit checked before validation
+    assert.equal(geminiCalled, false);
+  });
+});

@@ -14,6 +14,20 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 ALLOWED_ORIGINS = ""
 
 # ---------------------------------------------------------------
+# Rate Limiting
+# ---------------------------------------------------------------
+# Cloudflare Workers native rate limiting
+# IMPORTANT: This is approximate and location-specific. Each Cloudflare location
+# tracks requests independently, so the actual limit may be higher than configured
+# if requests hit different locations. This is NOT a strict global quota.
+
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1"
+simple = { limit = 5, period = 60 }
+
+# ---------------------------------------------------------------
 # Secrets (do NOT commit real values)
 # ---------------------------------------------------------------
 # GEMINI_API_KEY is configured via:

@@ -43,6 +43,20 @@ async function handleAssess(request, env) {
     return jsonResponse({ error: 'Origin not allowed' }, 403, corsHdrs);
   }
 
+  // Rate limiting (if configured)
+  if (env.RATE_LIMITER) {
+    const clientIP = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
+    
+    if (!success) {
+      return jsonResponse(
+        { error: 'Rate limit exceeded. Please try again later.' },
+        429,
+        { ...corsHdrs, 'Retry-After': '60' }
+      );
+    }
+  }
+
   // Validate request envelope (content-type, body size, JSON parsing)
   const envelope = await validateRequestEnvelope(request);
   if (!envelope.valid) {

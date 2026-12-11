@@ -242,14 +242,35 @@ No further investigation or redevelopment of Phase 3D is currently required.
 - [x] Reduced mobile header padding and title size
 - [x] Reduced mobile language button padding
 - [x] All 45 backend tests passing
-- [x] Desktop layout preserved
+ - [x] Desktop layout preserved
 - [x] Deployed to MuleRun Pages (V10)
+
+### Phase 2B.1 — Cloudflare Worker API Protection
+- [x] Implemented rate limiting using Cloudflare Workers native Rate Limiting API
+- [x] Configured 5 requests per minute per IP address limit
+- [x] Applied rate limiting to POST /api/assess only
+- [x] GET /health endpoint remains unrate-limited
+- [x] Uses CF-Connecting-IP header for client identification
+- [x] Returns HTTP 429 with Retry-After header when limit exceeded
+- [x] Added rate limiter binding configuration in wrangler.toml
+- [x] Preserved all existing validations (5 MiB limit, image signature, base64, Content-Type, CORS, Gemini timeout)
+- [x] Invalid requests rejected before invoking Gemini
+- [x] Added 7 automated tests for rate limiting (52 total tests, all passing)
+- [x] Updated backend documentation with rate limiting details and limitations
+- [x] Documented that rate limiting is approximate and location-specific
+- [x] Committed and pushed to GitHub
+
+**Important notes:**
+- Rate limiting is approximate and location-specific (each Cloudflare location tracks independently)
+- This is NOT a strict global quota or daily spending cap
+- Cloudflare dashboard configuration required: Create rate limiting namespace with ID 1 before deployment
+- Rate limiter binding uses `unsafe.bindings` in wrangler.toml (Cloudflare Workers limitation)
 
 
 ## Pending Phases
 
 ### Phase 2B — Backend Hardening (MANDATORY before public launch)
-- [ ] **Server-side rate limiting and API abuse protection** — BLOCKER for public deployment
+- [x] **Server-side rate limiting** — Implemented (Phase 2B.1). Note: approximate and location-specific.
 - [ ] **Verify Gemini free-tier data-use restrictions** — BLOCKER before processing real personal resumes
 - [ ] Verify Gemini free-tier token limits and rate limits
 - [ ] Verify Cloudflare Worker request size limits for image uploads
