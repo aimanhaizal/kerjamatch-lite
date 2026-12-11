@@ -81,3 +81,75 @@
 - AI: Google Gemini API (free tier). API key stored as Worker secret.
 - Persistence: IndexedDB in the visitor's browser only.
 - No user accounts, no cloud storage, no cross-device sync.
+
+
+## Development and Deployment Workflow
+
+### Source of Truth
+
+- **GitHub** is the source of truth for all code and documentation.
+- Always read `AGENTS.md`, `PROJECT_SPEC.md` and `PROGRESS.md` before starting a new task.
+- Use GitHub as the canonical reference for the current state of the project.
+
+### Synchronisation Checks
+
+Before making changes, perform a lightweight synchronisation check:
+
+1. Check the latest GitHub main commit (SHA, message, timestamp).
+2. Check the currently published MuleRun Pages version (if frontend changes are involved).
+3. Check the Cloudflare Worker health endpoint (if backend changes are involved).
+4. Report whether the source and deployments appear synchronised.
+
+Do not perform exhaustive repository inspections unless necessary for the task.
+
+### Task Scope
+
+- Keep tasks narrowly scoped to the assigned work.
+- Do not modify unrelated functionality.
+- Use Flash mode where appropriate to conserve credits.
+- Avoid repeatedly inspecting the same files without new evidence.
+
+### Committing vs. Deploying
+
+**Important:** Committing/pushing code to GitHub is NOT the same as deploying.
+
+- **Committing and pushing** updates the GitHub repository but does not automatically deploy to production.
+- **Deploying** requires explicit action to publish to MuleRun Pages (frontend) or Cloudflare Workers (backend).
+- Always explicitly request deployment when deployment is required.
+- Preserve existing Pages projects and URLs — do not create new projects unless necessary.
+
+### Deployment Checklist
+
+When deploying, verify the following:
+
+**Frontend (MuleRun Pages):**
+- [ ] Code committed and pushed to GitHub main branch.
+- [ ] MuleRun Pages publication completed (specify version number).
+- [ ] HTTP verification: live URL returns 200 OK.
+- [ ] Verify the published version contains the expected changes (check file sizes, content).
+- [ ] Account for Cloudflare CDN caching (may take up to 4 hours to propagate, or use hard refresh).
+- [ ] Manual acceptance testing on live site (if applicable).
+
+**Backend (Cloudflare Worker):**
+- [ ] Code committed and pushed to GitHub main branch.
+- [ ] Cloudflare Worker deployment completed (via GitHub integration or wrangler deploy).
+- [ ] HTTP verification: health endpoint returns {"status":"ok"}.
+- [ ] Verify the deployed Worker version (if version tracking is available).
+- [ ] Test affected endpoints with appropriate requests.
+- [ ] Manual acceptance testing (if applicable).
+
+### Verification and Testing
+
+- Verify the actual published version and deployed assets, not just the deployment status.
+- Distinguish between "deployment succeeded" and "changes are visible to users" (CDN caching).
+- If you cannot verify something, state that explicitly rather than assuming success.
+- Never repeatedly investigate the same issue without new evidence.
+- Report unverified behaviour honestly.
+
+### Common Pitfalls
+
+- **CDN caching:** MuleRun Pages uses Cloudflare CDN with 4-hour cache. Changes may not be immediately visible.
+- **Browser caching:** Users may need to hard refresh (Ctrl+Shift+R) to see updated assets.
+- **IndexedDB persistence:** Browser storage is isolated by origin and device. Clearing browser data will remove user resumes and assessment history.
+- **Rate limiting:** Cloudflare rate limiting is approximate and location-specific, not a strict global quota.
+- **Gemini API:** Free tier has usage limits. Monitor for quota exceeded errors in production.

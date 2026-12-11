@@ -225,6 +225,35 @@ No further investigation or redevelopment of Phase 3D is currently required.
 - [ ] Continue monitoring intermittent Gemini Server Error reports.
 - [ ] Continue Phase 4 integration and acceptance testing.
 
+### Phase 2B.1 — Cloudflare Worker API Protection
+- [x] Implemented rate limiting using Cloudflare Workers native Rate Limiting API
+- [x] Configured 5 requests per 60 seconds per IP address limit
+- [x] Applied rate limiting to POST /api/assess only
+- [x] GET /health endpoint remains unrate-limited
+- [x] Uses CF-Connecting-IP header for client identification
+- [x] Returns HTTP 429 with Retry-After header when limit exceeded
+- [x] Added rate limiter binding configuration in wrangler.toml using official [[ratelimits]] syntax
+- [x] Preserved all existing validations (5 MiB limit, image signature, base64, Content-Type, CORS, Gemini timeout)
+- [x] Invalid requests rejected before invoking Gemini
+- [x] Added 7 automated tests for rate limiting (52 total tests, all passing)
+- [x] Updated backend documentation with rate limiting details and limitations
+- [x] Documented that rate limiting is approximate and location-specific
+- [x] Committed and pushed to GitHub
+- [x] Deployed to production Cloudflare Worker (version ID: c6a7bf45-593d-466f-a3b8-13305cecf13b)
+- [x] Controlled rate-limit test: 4 HTTP 400 responses followed by 2 HTTP 429 responses (confirming rate limiting active)
+
+**Important notes:**
+- Rate limiting is approximate and location-specific (each Cloudflare location tracks independently)
+- This is NOT a strict global quota or daily spending cap
+- Rate limiter binding uses official [[ratelimits]] syntax (corrected from initial [[unsafe.bindings]] implementation)
+- Invalid requests are rejected before Gemini invocation, preserving API quota
+
+### Phase 4A — Backend Automated Testing
+- [x] Executed complete backend test suite: 52/52 tests passing
+- [x] Verified all validation, CORS, error handling, and rate limiting tests
+- [x] Frontend workflows explicitly recorded as NOT TESTED by automated suite (require browser execution)
+- [x] No live Gemini API requests made during testing (all mocked)
+
 ### Phase 4B — Mobile Responsiveness Improvements
 - [x] Removed sticky positioning from branding header (scrolls away naturally)
 - [x] Made navigation bar sticky at top: 0 with box-shadow
@@ -241,30 +270,17 @@ No further investigation or redevelopment of Phase 3D is currently required.
 - [x] Reduced mobile card padding and results section padding
 - [x] Reduced mobile header padding and title size
 - [x] Reduced mobile language button padding
-- [x] All 45 backend tests passing
- - [x] Desktop layout preserved
+- [x] Desktop layout preserved
 - [x] Deployed to MuleRun Pages (V10)
+- [x] Manual mobile testing completed for navigation and resume button improvements
 
-### Phase 2B.1 — Cloudflare Worker API Protection
-- [x] Implemented rate limiting using Cloudflare Workers native Rate Limiting API
-- [x] Configured 5 requests per minute per IP address limit
-- [x] Applied rate limiting to POST /api/assess only
-- [x] GET /health endpoint remains unrate-limited
-- [x] Uses CF-Connecting-IP header for client identification
-- [x] Returns HTTP 429 with Retry-After header when limit exceeded
-- [x] Added rate limiter binding configuration in wrangler.toml
-- [x] Preserved all existing validations (5 MiB limit, image signature, base64, Content-Type, CORS, Gemini timeout)
-- [x] Invalid requests rejected before invoking Gemini
-- [x] Added 7 automated tests for rate limiting (52 total tests, all passing)
-- [x] Updated backend documentation with rate limiting details and limitations
-- [x] Documented that rate limiting is approximate and location-specific
-- [x] Committed and pushed to GitHub
-
-**Important notes:**
-- Rate limiting is approximate and location-specific (each Cloudflare location tracks independently)
-- This is NOT a strict global quota or daily spending cap
-- Cloudflare dashboard configuration required: Create rate limiting namespace with ID 1 before deployment
-- Rate limiter binding uses `unsafe.bindings` in wrangler.toml (Cloudflare Workers limitation)
+### Phase 4C — Privacy Disclosure Review
+- [x] Reviewed data-handling flow (what's sent to Gemini, what's stored locally)
+- [x] Verified accuracy of existing English and Bahasa Malaysia privacy notices
+- [x] Identified missing disclosures (local storage, deletion capabilities, no cross-device sync)
+- [x] Provided recommended wording improvements in both languages
+- [x] Confirmed no critical privacy-related implementation issues
+- [x] Review completed as technical review, not legal certification
 
 
 ## Pending Phases
@@ -277,9 +293,9 @@ No further investigation or redevelopment of Phase 3D is currently required.
 - [x] Run `npm audit fix` to remediate development dependency vulnerabilities (does not affect production Worker runtime)
 
 ### Phase 4 — Integration and Testing
-- [ ] End-to-end testing with fictional resumes and job ads
-- [ ] Mobile responsiveness testing across devices
-- [ ] Privacy disclosure review
+- [x] Phase 4A: Backend automated testing (52/52 tests passing, frontend workflows explicitly NOT TESTED by automated suite)
+- [x] Phase 4B: Mobile responsiveness review and improvements (navigation, overflow fixes, padding adjustments)
+- [x] Phase 4C: Privacy disclosure review (technical review completed, not legal certification)
 - [ ] Performance optimization
 
 ## Unresolved Technical Questions

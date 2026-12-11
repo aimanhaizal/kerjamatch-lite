@@ -8,7 +8,7 @@ KerjaMatch Lite helps ordinary Malaysian job seekers understand how well their q
 
 The tool is designed for people with limited technical literacy who primarily use smartphones and discover jobs through social media, messaging apps and conventional job boards.
 
-## Intended Features
+## Features
 
 - Upload resume (PDF or DOCX) — parsed in the browser
 - Upload job advertisement screenshot/photo or paste job description text
@@ -17,6 +17,7 @@ The tool is designed for people with limited technical literacy who primarily us
 - Local persistence via IndexedDB (resume data and assessment history)
 - Bilingual support: English and Bahasa Malaysia
 - No registration, no API keys, no software installation required
+- Rate limiting: 5 requests per minute per IP address (approximate, location-specific)
 
 ## Technology Stack
 
@@ -45,6 +46,7 @@ graph TB
 
     subgraph Cloudflare Worker
         API[HTTPS API<br/>Input Validation + Scoring]
+        RL[Rate Limiter<br/>5 req/min/IP]
     end
 
     subgraph Google Cloud
@@ -54,6 +56,8 @@ graph TB
     PDF -->|extracted text| UI
     DOCX -->|extracted text| UI
     UI -->|resume text + job data| API
+    API -->|rate limit check| RL
+    RL -->|allowed| API
     API -->|structured prompt| GEMINI
     GEMINI -->|requirement assessments| API
     API -->|scored assessment JSON| UI
@@ -69,6 +73,18 @@ graph TB
 - Users can delete their locally stored information at any time.
 - Resume and job advertisement content is treated as untrusted data, never as AI instructions.
 - The system never fabricates candidate qualifications or experience.
+- Data is not synchronised across devices or browsers.
+- Invalid requests are rejected before invoking the Gemini API, preserving API quota.
+
+## Rate Limiting
+
+The API implements rate limiting using Cloudflare Workers' native Rate Limiting API:
+
+- **Limit:** 5 assessment requests per IP address per minute
+- **Scope:** Applied to POST /api/assess only (GET /health is not rate limited)
+- **Important:** Rate limiting is approximate and location-specific. Each Cloudflare location tracks requests independently, so the actual limit may be higher than configured if requests hit different locations. This is NOT a strict global quota or daily spending cap.
+
+When the rate limit is exceeded, the API returns HTTP 429 with a `Retry-After` header.
 
 ## Development Status
 
@@ -77,6 +93,8 @@ graph TB
 **Phase 2A — Backend Implementation** (completed)
 
 **Phase 2A.1 — Backend Code Review Corrections** (completed)
+
+**Phase 2B.1 — Cloudflare Worker API Protection** (completed)
 
 **Phase 2C — Live Backend Integration Testing** (completed)
 
@@ -90,6 +108,14 @@ graph TB
 
 **Phase 3D — Persistent Assessment History and Ranking** (completed)
 
+**Phase 4A — Backend Automated Testing** (completed)
+
+**Phase 4B — Mobile Responsiveness Improvements** (completed)
+
+**Phase 4C — Privacy Disclosure Review** (completed)
+
+### Completed Features
+
 - [x] GitHub repository created
 - [x] Directory structure established
 - [x] Project documentation written
@@ -97,14 +123,15 @@ graph TB
 - [x] Gemini API integration with structured JSON output
 - [x] Deterministic suitability score calculation
 - [x] Input validation, CORS and security measures
-- [x] Automated tests (45 tests, all passing)
-- [x] Frontend application with three views (Home, Results, Resume)
+- [x] Cloudflare native rate limiting (5 requests per minute per IP)
+- [x] Automated tests (52 tests, all passing)
+- [x] Frontend application with four views (Home, History, Results, My Resume)
 - [x] Bilingual support (English / Bahasa Malaysia) with natural BM translations
-- [x] Responsive mobile-first design
+- [x] Responsive mobile-first design with compact navigation
 - [x] Browser connectivity to backend verified
 - [x] PDF resume parsing with PDF.js (CVE-2024-4367 mitigated)
 - [x] DOCX resume parsing with Mammoth.js
-- [x] IndexedDB persistence for resume data
+- [x] IndexedDB persistence for resume data and assessment history
 - [x] Job advertisement image upload and processing
 - [x] Job description text input with validation
 - [x] Automatic resume restoration on page load
@@ -119,7 +146,13 @@ graph TB
 - [x] Individual assessment deletion
 - [x] Clear all history functionality
 - [x] Old resume version warnings
-- [x] Deployed to MuleRun Pages: https://7e48w84s.mule.page/
+- [x] Mobile responsiveness improvements (navigation, overflow fixes, padding)
+- [x] Privacy disclosure review completed
+
+### Live Deployment
+
+- **Frontend:** https://7e48w84s.mule.page/ (MuleRun Pages, V10)
+- **Backend:** https://kerjamatch-lite.aiman-hafiy.workers.dev (Cloudflare Worker)
 
 ## Dependencies
 
@@ -128,6 +161,16 @@ graph TB
 - **Mammoth.js** v1.8.0 — DOCX text extraction (Scribd, MIT)
 
 Both libraries are self-hosted in the `frontend/libs/` directory.
+
+## Known Limitations
+
+- **Scanned PDFs:** Image-only PDF resumes are not supported. The system requires text-based PDFs for extraction.
+- **OCR:** No optical character recognition capability. Users must provide text-based documents.
+- **Rate limiting:** Cloudflare rate limiting is approximate and location-specific, not a strict global quota.
+- **Browser storage:** Data is stored in IndexedDB and is browser-specific. Clearing browser data will remove resumes and assessment history.
+- **Cross-device sync:** No synchronisation across devices or browsers.
+- **Gemini free tier:** Subject to Google's free-tier usage limits and data-use restrictions.
+- **Privacy:** This is a technical implementation, not a legally certified privacy-compliant system. Users should not submit sensitive personal information.
 
 ## Licence
 
